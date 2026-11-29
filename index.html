@@ -65,10 +65,11 @@
   }
   .gear:hover { background:#fbe7e4; }
   /* ---------- cover art + vinyl ---------- */
-  .art-stage { position:relative; height:190px; margin:4px auto 0; }
-  .art-stage.mode-art { width:190px; }
+  .art-stage { position:relative; margin:4px auto 0; }
+  .art-stage.mode-art { width:228px; height:228px; }
   .art-stage.mode-vinyl { width:228px; height:228px; }
-  .art-stage.mode-both { width:252px; }
+  .art-stage.mode-both { width:252px; height:190px; }
+  .art-stage.mode-art .cover-wrap { width:228px; height:228px; }
   .cover-wrap {
     position:absolute; left:0; top:0; width:190px; height:190px; z-index:2;
     border-radius:16px; overflow:hidden;
@@ -82,6 +83,8 @@
   }
   .cover-fallback .cf-note { font-size:52px; line-height:1; font-family:"Playfair Display", serif; }
   .cover-fallback .cf-word { font-size:13px; font-weight:700; letter-spacing:4px; margin-top:10px; }
+  .cover-wrap.playing { animation: coverPulse 2.4s ease-in-out infinite; }
+  @keyframes coverPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
   .vinyl {
     position:absolute; border-radius:50%; z-index:1;
     background: radial-gradient(circle, var(--rose) 0 17%, #d98a9b 17.5% 18.5%, #2b2226 19% 100%);
@@ -243,10 +246,11 @@
     .brand { margin-bottom:18px; }
     .card { padding:22px 18px 20px; border-radius:22px; }
     h1 { font-size:29px; }
-    .art-stage.mode-art { width:178px; height:178px; }
+    .art-stage.mode-art { width:210px; height:210px; }
     .art-stage.mode-vinyl { width:210px; height:210px; }
     .art-stage.mode-both { width:236px; height:178px; }
     .cover-wrap { width:178px; height:178px; }
+    .art-stage.mode-art .cover-wrap { width:210px; height:210px; }
     .art-stage.mode-vinyl .vinyl { width:210px; height:210px; }
     .art-stage.mode-both .vinyl { width:158px; height:158px; top:10px; }
     .controls { gap:20px; }
@@ -267,7 +271,7 @@
 
     <div class="art-stage mode-art" id="artStage">
       <div class="vinyl" id="vinyl"></div>
-      <div class="cover-wrap">
+      <div class="cover-wrap" id="coverWrap">
         <div class="cover-fallback"><span class="cf-note">&#9834;</span><span class="cf-word" id="coverWord">O SANAM</span></div>
         <img class="cover" id="coverImg" src="https://i.ytimg.com/vi/FPoDwu3odT8/mqdefault.jpg" alt="Cover art">
       </div>
@@ -374,6 +378,7 @@ var playBtn = document.getElementById('playBtn');
 var statusEl = document.getElementById('status');
 var vinyl = document.getElementById('vinyl');
 var artStage = document.getElementById('artStage');
+var coverWrap = document.getElementById('coverWrap');
 var coverImg = document.getElementById('coverImg');
 var coverWord = document.getElementById('coverWord');
 var fill = document.getElementById('fill');
@@ -422,10 +427,12 @@ function floatNote() {
   setTimeout(function () { n.remove(); }, 2700);
 }
 function setPlayingUI(on) {
-  var show = on && vinylVisible();
-  vinyl.classList.toggle('spinning', show);
+  var showVinyl = on && vinylVisible();
+  var showCover = on && (artwork === 'art' || artwork === 'both');
+  vinyl.classList.toggle('spinning', showVinyl);
+  coverWrap.classList.toggle('playing', showCover);
   if (noteTimer) { clearInterval(noteTimer); noteTimer = null; }
-  if (show) { noteTimer = setInterval(floatNote, 900); floatNote(); }
+  if (on) { noteTimer = setInterval(floatNote, 900); floatNote(); }
 }
 
 /* ---------- cover art ---------- */
