@@ -112,7 +112,6 @@
   }
   .game h2 { font-size:21px; font-weight:800; color:#2b0e1a; }
   .game p { font-size:14px; color:#8a4a5e; margin:6px 0 12px; line-height:1.5; }
-  .game .count { display:inline-block; font-size:13px; font-weight:800; color:#c2185b; background:#fdeef3; border-radius:20px; padding:5px 14px; margin-bottom:10px; }
   #gameCanvas { width:100%; height:430px; border-radius:18px; background:linear-gradient(180deg,#ffe9f0,#ffd6e2); display:block; touch-action:none; cursor:crosshair; }
   .game .win { display:none; font-size:17px; font-weight:800; color:#c2185b; margin:10px 0 2px; }
   .game .win.show { display:block; animation:fadeUp .5s ease; }
@@ -138,11 +137,10 @@
 <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
 
 <div class="game" id="game">
-  <h2>Pop the Balloons &#127880;</h2>
-  <p>Aim the bow and tap to shoot. Burst all 8 balloons to unlock the music.</p>
-  <div class="count" id="balloonCount">&#127880; 0 / 8 popped</div>
+  <h2>Pop the Heart Balloon &#10084;</h2>
+  <p>Aim the bow and tap to shoot. Burst the heart to unlock the music.</p>
   <canvas id="gameCanvas" width="720" height="860"></canvas>
-  <div class="win" id="winMsg">All popped! Here is your song&#8230;</div>
+  <div class="win" id="winMsg">Popped! Here is your song&#8230;</div>
   <button class="skip" id="skipBtn">Skip to the music &rarr;</button>
 </div>
 
@@ -283,10 +281,9 @@ setTimeout(function () {
   var cv = document.getElementById('gameCanvas');
   var ctx = cv.getContext('2d');
   var W = cv.width, H = cv.height;
-  var TOTAL = 8, popped = 0, done = false;
-  var countEl = document.getElementById('balloonCount');
+  var TOTAL = 1, popped = 0, done = false;
   var winEl = document.getElementById('winMsg');
-  var COLORS = ['#e91e63', '#ff5c8a', '#ff2e63', '#f06292', '#ec407a', '#ff80ab', '#d81b60', '#ffb6c9'];
+  var COLORS = ['#e91e63'];
   var balloons = [], arrows = [], parts = [];
   var bow = { x: W / 2, y: H - 70 };
   var aim = -Math.PI / 2; // straight up
@@ -308,13 +305,13 @@ setTimeout(function () {
   }
   function spawnBalloon(i) {
     return {
-      x: 50 + Math.random() * (W - 100),
-      y: H + 40 + i * 90 + Math.random() * 60,
-      r: 34 + Math.random() * 10,
-      vy: 0.9 + Math.random() * 0.9,
+      x: W / 2 + (Math.random() * 120 - 60),
+      y: H + 60,
+      r: 36,
+      vy: 0.55 + Math.random() * 0.25,
       sway: Math.random() * Math.PI * 2,
-      swaySp: 0.008 + Math.random() * 0.01,
-      color: COLORS[i % COLORS.length],
+      swaySp: 0.01,
+      color: COLORS[0],
       alive: true
     };
   }
@@ -363,35 +360,38 @@ setTimeout(function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  function heartPath(x, y, s) {
+    ctx.beginPath();
+    for (var t = 0; t <= Math.PI * 2 + 0.1; t += 0.1) {
+      var hx = 16 * Math.pow(Math.sin(t), 3);
+      var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      var px = x + hx * s / 16;
+      var py = y - hy * s / 16;
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
   function drawBalloon(b) {
-    // string
+    var s = b.r; // heart half-width ~ s
+    // string from the bottom tip of the heart
     ctx.strokeStyle = 'rgba(61,21,34,.45)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(b.x, b.y + b.r);
-    ctx.quadraticCurveTo(b.x + 14, b.y + b.r + 26, b.x - 6, b.y + b.r + 52);
+    ctx.moveTo(b.x, b.y + s * 1.05);
+    ctx.quadraticCurveTo(b.x + 14, b.y + s * 1.5, b.x - 6, b.y + s * 1.95);
     ctx.stroke();
-    // body
-    var g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.1, b.x, b.y, b.r * 1.15);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.25, b.color);
-    g.addColorStop(1, b.color);
+    // heart body with pink gradient
+    var g = ctx.createRadialGradient(b.x - s * 0.3, b.y - s * 0.35, s * 0.1, b.x, b.y, s * 1.4);
+    g.addColorStop(0, '#ff8fb0');
+    g.addColorStop(0.4, b.color);
+    g.addColorStop(1, '#c2185b');
+    heartPath(b.x, b.y, s);
     ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y, b.r * 0.92, b.r, 0, 0, Math.PI * 2);
     ctx.fill();
     // shine
     ctx.fillStyle = 'rgba(255,255,255,.55)';
     ctx.beginPath();
-    ctx.ellipse(b.x - b.r * 0.35, b.y - b.r * 0.42, b.r * 0.16, b.r * 0.26, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-    // knot
-    ctx.fillStyle = b.color;
-    ctx.beginPath();
-    ctx.moveTo(b.x - 7, b.y + b.r - 2);
-    ctx.lineTo(b.x + 7, b.y + b.r - 2);
-    ctx.lineTo(b.x, b.y + b.r + 10);
-    ctx.closePath();
+    ctx.ellipse(b.x - s * 0.32, b.y - s * 0.38, s * 0.13, s * 0.2, -0.4, 0, Math.PI * 2);
     ctx.fill();
   }
   function drawBow() {
@@ -474,7 +474,6 @@ setTimeout(function () {
           burst(bl);
           popSound();
           popped++;
-          countEl.innerHTML = '&#127880; ' + popped + ' / ' + TOTAL + ' popped';
           hit = true;
           if (popped >= TOTAL) { setTimeout(unlock, 250); }
           break;
