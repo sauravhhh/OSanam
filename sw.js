@@ -1,4 +1,4 @@
-const CACHE = 'osanam-v11';
+const CACHE = 'osanam-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -12,5 +12,9 @@ self.addEventListener('fetch', e => {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));
     return res;
-  }).catch(() => caches.match('./index.html'))));
+  }).catch(() => {
+    // Only fall back to the app shell for page navigations, never for scripts.
+    if (e.request.mode === 'navigate') return caches.match('./index.html');
+    return Promise.reject(new Error('offline'));
+  })));
 });
