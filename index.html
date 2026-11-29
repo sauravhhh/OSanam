@@ -3,53 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>O Sanam — Akhil Sachdeva | Music Player</title>
-<meta name="description" content="Listen to O Sanam by Akhil Sachdeva featuring Sara Gurpal. A minimalist pink music player.">
-<meta name="theme-color" content="#e91e63">
+<title>O Sanam — Akhil Sachdeva | A Song For You</title>
+<meta name="description" content="Listen to O Sanam by Akhil Sachdeva featuring Sara Gurpal.">
+<meta name="theme-color" content="#9e3350">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --bg: #fdf3f1;
+    --bg-soft: #fbe7e4;
+    --card: #fffaf8;
+    --ink: #4a2b33;
+    --ink-soft: #8a5a64;
+    --rose: #c14b63;
+    --rose-deep: #9e3350;
+    --rose-soft: #f3b8c4;
+    --gold: #c99a3f;
+    --line: #eccdd2;
+    --shadow: 0 18px 44px rgba(158, 51, 80, 0.16);
+  }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(160deg, #fff5f7 0%, #ffe4ec 45%, #ffd6e2 100%);
-    color: #3d1522;
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, var(--bg-soft), transparent 60%),
+      radial-gradient(900px 480px at -10% 110%, var(--bg-soft), transparent 55%),
+      var(--bg);
+    color: var(--ink);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 28px 18px 40px;
+    padding: 28px 20px 40px;
   }
+  .stage { width:100%; max-width:560px; display:flex; flex-direction:column; align-items:center; text-align:center; }
   .brand {
     display:flex; align-items:center; gap:9px;
-    font-size:13px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
-    color:#c2185b; margin-bottom:22px;
+    font-size:12px; font-weight:700; letter-spacing:4px; text-transform:uppercase;
+    color:var(--rose); margin-bottom:24px;
   }
   .brand img { width:26px; height:26px; border-radius:8px; }
   .card {
-    width:100%; max-width:400px;
-    background:#ffffff;
-    border-radius:28px;
-    box-shadow: 0 20px 50px rgba(233,30,99,.18), 0 2px 8px rgba(233,30,99,.08);
-    padding:26px 24px 22px;
+    width:100%; max-width:440px;
+    background:var(--card);
+    border-radius:26px;
+    box-shadow: var(--shadow);
+    padding:28px 26px 24px;
     text-align:center;
   }
   .cover {
-    position:relative; width:100%; aspect-ratio:16/9; border-radius:18px; overflow:hidden;
-    background:#ffd6e2; box-shadow:0 10px 24px rgba(233,30,99,.20);
+    position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden;
+    background:var(--rose-soft); box-shadow:0 10px 26px rgba(158,51,80,.18);
   }
   .cover img { width:100%; height:100%; object-fit:cover; display:block; }
   .cover .fallback {
     position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,#ff8fb0,#e91e63); color:#fff;
+    background:linear-gradient(135deg,#e2738c,#9e3350); color:#fff;
   }
-  .cover .fallback .note { font-size:64px; line-height:1; }
-  .cover .fallback .word { font-size:15px; font-weight:800; letter-spacing:4px; margin-top:8px; }
+  .cover .fallback .note { font-size:58px; line-height:1; font-family:"Playfair Display", serif; }
+  .cover .fallback .word { font-size:14px; font-weight:700; letter-spacing:5px; margin-top:10px; }
   .cover .badge {
     position:absolute; left:10px; top:10px;
-    background:rgba(0,0,0,.55); color:#fff; font-size:11px; font-weight:700;
-    letter-spacing:1px; padding:4px 9px; border-radius:20px;
+    background:rgba(0,0,0,.5); color:#fff; font-size:11px; font-weight:700;
+    letter-spacing:1px; padding:4px 10px; border-radius:20px;
   }
   .eq {
     display:none; position:absolute; right:12px; bottom:10px; gap:3px; align-items:flex-end; height:20px;
@@ -61,189 +81,101 @@
   .eq span:nth-child(3){ height:55%; animation-delay:.3s; }
   .eq span:nth-child(4){ height:75%; animation-delay:.45s; }
   @keyframes eq { 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
-  h1 { font-size:26px; font-weight:800; letter-spacing:.2px; margin:20px 0 4px; color:#2b0e1a; }
-  .artist { font-size:15px; color:#8a4a5e; margin-bottom:4px; }
-  .meta { font-size:12px; color:#b07a8c; letter-spacing:1px; text-transform:uppercase; margin-bottom:18px; }
-  .progress-wrap { margin:6px 0 4px; }
+  .kicker {
+    font-size:12px; font-weight:700; letter-spacing:4px; text-transform:uppercase;
+    color:var(--gold); margin:22px 0 6px;
+  }
+  h1 {
+    font-family:"Playfair Display", Georgia, serif; font-size:34px; font-weight:700;
+    color:var(--ink); margin:0 0 6px; line-height:1.15;
+  }
+  .artist { font-size:15px; color:var(--ink-soft); margin-bottom:4px; }
+  .meta { font-size:12px; color:var(--ink-soft); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; opacity:.8; }
+  .divider { width:56px; height:2px; background:var(--gold); border-radius:2px; margin:0 auto 20px; opacity:.7; }
+  .progress-wrap { margin:4px 0; }
   .progress {
-    width:100%; height:6px; border-radius:3px; background:#f7d3de;
+    width:100%; height:6px; border-radius:3px; background:var(--line);
     cursor:pointer; position:relative; overflow:hidden;
   }
-  .progress .fill { height:100%; width:0%; background:linear-gradient(90deg,#ff5c8a,#e91e63); border-radius:3px; }
-  .times { display:flex; justify-content:space-between; font-size:12px; color:#a35c72; margin-top:6px; font-variant-numeric:tabular-nums; }
-  .controls { display:flex; align-items:center; justify-content:center; gap:22px; margin:18px 0 8px; }
+  .progress .fill { height:100%; width:0%; background:linear-gradient(90deg,var(--rose),var(--rose-deep)); border-radius:3px; }
+  .times { display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-top:7px; font-variant-numeric:tabular-nums; }
+  .controls { display:flex; align-items:center; justify-content:center; gap:26px; margin:20px 0 10px; }
   .cbtn {
-    border:none; background:none; cursor:pointer; color:#c2185b;
+    border:none; background:none; cursor:pointer; color:var(--rose-deep);
     font-size:20px; width:46px; height:46px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    transition:background .15s, transform .1s;
+    transition:background .15s, transform .1s; touch-action:manipulation;
   }
   .cbtn:active { transform:scale(.92); }
-  .cbtn:hover { background:#fdeef3; }
-  .cbtn.small { font-size:15px; width:40px; height:40px; }
-  .cbtn.active { background:#fdeef3; box-shadow:inset 0 0 0 1.5px #e91e63; }
+  .cbtn:hover { background:#fbe7e4; }
+  .cbtn.small { font-size:15px; width:42px; height:42px; }
   .play {
-    width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
-    background:linear-gradient(135deg,#ff5c8a,#e91e63);
+    width:74px; height:74px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
     color:#fff; font-size:28px;
     display:flex; align-items:center; justify-content:center;
-    box-shadow:0 10px 24px rgba(233,30,99,.45);
-    transition:transform .1s;
+    box-shadow:0 12px 26px rgba(158,51,80,.4);
+    transition:transform .1s; touch-action:manipulation;
   }
   .play:active { transform:scale(.94); }
-  .status { font-size:12px; color:#b07a8c; min-height:16px; margin-top:12px; }
+  .status { font-size:13px; color:var(--ink-soft); min-height:18px; margin-top:12px; font-style:italic; }
   .yt-link {
-    display:inline-flex; align-items:center; gap:7px; margin-top:16px;
-    color:#e91e63; font-size:14px; font-weight:700; text-decoration:none;
-    border:1.5px solid #e91e63; padding:9px 18px; border-radius:30px;
+    display:inline-flex; align-items:center; gap:7px; margin-top:18px;
+    color:var(--rose-deep); font-size:14px; font-weight:700; text-decoration:none;
+    border:1.5px solid var(--rose); padding:10px 20px; border-radius:30px;
     transition:background .15s, color .15s;
   }
-  .yt-link:hover { background:#e91e63; color:#fff; }
-  .foot { margin-top:20px; font-size:11px; color:#c08a9b; text-align:center; }
+  .yt-link:hover { background:var(--rose); color:#fff; }
+  .foot { margin-top:22px; font-size:12px; color:var(--ink-soft); text-align:center; opacity:.85; }
   #ytplayer { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
-  #playerWrap { display:none; width:100%; max-width:400px; flex-direction:column; align-items:center; }
-  #playerWrap.show { display:flex; animation:fadeUp .6s ease; }
-  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-  .game {
-    width:100%; max-width:400px; text-align:center;
-    background:#ffffff; border-radius:28px;
-    box-shadow:0 20px 50px rgba(233,30,99,.18), 0 2px 8px rgba(233,30,99,.08);
-    padding:22px 18px 16px;
-  }
-  .game h2 { font-size:21px; font-weight:800; color:#2b0e1a; }
-  .game p { font-size:14px; color:#8a4a5e; margin:6px 0 12px; line-height:1.5; }
-  #gameCanvas { width:100%; aspect-ratio:720/860; height:auto; border-radius:18px; background:linear-gradient(180deg,#ffe9f0,#ffd6e2); display:block; touch-action:none; cursor:crosshair; }
-  .game .win { display:none; font-size:17px; font-weight:800; color:#c2185b; margin:10px 0 2px; }
-  .game .win.show { display:block; animation:fadeUp .5s ease; }
-  .skip { display:inline-block; margin-top:12px; font-size:13px; color:#b07a8c; text-decoration:underline; cursor:pointer; background:none; border:none; }
-  .cbtn, .play, .yt-link { touch-action:manipulation; }
-  .letter-btn {
-    display:inline-flex; align-items:center; gap:7px; margin-top:14px;
-    color:#fff; font-size:14px; font-weight:700; text-decoration:none;
-    background:linear-gradient(135deg,#ff5c8a,#e91e63); border:none; cursor:pointer;
-    padding:11px 22px; border-radius:30px; box-shadow:0 8px 20px rgba(233,30,99,.35);
-  }
-  #letterWrap { display:none; width:100%; max-width:400px; flex-direction:column; align-items:center; }
-  #letterWrap.show { display:flex; animation:fadeUp .6s ease; }
-  .letter-card {
-    width:100%; background:#fffdf8; border-radius:20px;
-    box-shadow:0 20px 50px rgba(233,30,99,.18), 0 2px 8px rgba(233,30,99,.08);
-    padding:26px 24px; text-align:left; position:relative; overflow:hidden;
-  }
-  .letter-card::before {
-    content:""; position:absolute; top:0; left:0; right:0; height:6px;
-    background:linear-gradient(90deg,#ff5c8a,#e91e63,#ff8fb0);
-  }
-  .letter-card h2 { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#c2185b; margin-bottom:14px; text-align:center; }
-  .letter-card .salutation { font-size:17px; font-weight:700; color:#2b0e1a; margin-bottom:10px; }
-  .letter-card p { font-size:15px; line-height:1.75; color:#5b2a37; margin-bottom:12px; }
-  .letter-card .sign { text-align:right; font-size:15px; color:#5b2a37; line-height:1.6; margin-top:16px; }
-  .letter-card .sign b { color:#c2185b; }
-  .question { width:100%; text-align:center; margin-top:20px; }
-  .question h3 { font-size:22px; font-weight:800; color:#2b0e1a; margin-bottom:4px; }
-  .question p { font-size:13px; color:#8a4a5e; margin-bottom:16px; }
-  .qbtns { position:relative; display:flex; justify-content:center; gap:16px; min-height:56px; }
-  .qbtn {
-    border:none; cursor:pointer; font-size:16px; font-weight:700;
-    padding:12px 30px; border-radius:30px; transition:transform .15s;
-  }
-  .qbtn.yes { background:linear-gradient(135deg,#ff5c8a,#e91e63); color:#fff; box-shadow:0 8px 20px rgba(233,30,99,.35); }
-  .qbtn.no { background:#fff; color:#c2185b; border:1.5px solid #e91e63; }
-  .happy { display:none; width:100%; text-align:center; margin-top:20px; }
-  .happy.show { display:block; animation:fadeUp .6s ease; }
-  .happy h3 { font-size:22px; font-weight:800; color:#c2185b; margin-bottom:8px; }
-  .happy p { font-size:15px; line-height:1.7; color:#5b2a37; }
-  .back-link { display:inline-block; margin-top:18px; font-size:13px; color:#b07a8c; text-decoration:underline; cursor:pointer; background:none; border:none; }
   @media (max-width:480px){
-    body { padding:18px 12px 28px; }
-    .brand { margin-bottom:16px; }
-    .card { padding:20px 16px 18px; border-radius:24px; }
-    h1 { font-size:24px; }
-    .controls { gap:16px; margin:16px 0 6px; }
-    .progress { height:9px; }
-    .progress .fill { border-radius:4px; }
+    body { padding:20px 14px 30px; }
+    .brand { margin-bottom:18px; }
+    .card { padding:22px 18px 20px; border-radius:22px; }
+    h1 { font-size:30px; }
+    .controls { gap:20px; }
+    .progress { height:8px; }
     .play { width:76px; height:76px; }
-    .yt-link { margin-top:18px; padding:11px 22px; }
-    .letter-card { padding:22px 18px; }
-    .game { padding:18px 14px 14px; }
-    .question h3 { font-size:20px; }
   }
-  @media (max-width:380px){ h1{font-size:23px;} .controls{gap:12px;} }
 </style>
 </head>
 <body>
 <div id="ytplayer"></div>
 
-<div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
+<div class="stage">
+  <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
 
-<div class="game" id="game">
-  <h2>Pop the Heart Balloon &#10084;</h2>
-  <p>Aim the bow and tap to shoot. Burst the heart to unlock the music.</p>
-  <canvas id="gameCanvas" width="720" height="860"></canvas>
-  <div class="win" id="winMsg">Popped! Here is your song&#8230;</div>
-  <button class="skip" id="skipBtn">Skip to the music &rarr;</button>
-</div>
-
-<div id="playerWrap">
-<div class="card">
-  <div class="cover">
-    <div class="fallback" id="coverFallback"><div class="note">&#9834;</div><div class="word">O SANAM</div></div>
-    <img src="https://i.ytimg.com/vi/FPoDwu3odT8/maxresdefault.jpg" alt="O Sanam cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/FPoDwu3odT8/hqdefault.jpg';}else{this.style.display='none';document.getElementById('coverFallback').style.display='flex';}">
-    <span class="badge">OFFICIAL AUDIO</span>
-    <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
-  </div>
-
-  <h1>O Sanam</h1>
-  <div class="artist">Akhil Sachdeva ft. Sara Gurpal</div>
-  <div class="meta">Single &middot; 2023</div>
-
-  <div class="progress-wrap">
-    <div class="progress" id="progress"><div class="fill" id="fill"></div></div>
-    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
-  </div>
-
-  <div class="controls">
-    <button class="cbtn small" id="rewBtn" title="Back 10 seconds" aria-label="Back 10 seconds">&#9198;</button>
-    <button class="play" id="playBtn" title="Play / Pause" aria-label="Play or pause">&#9654;</button>
-    <button class="cbtn small" id="fwdBtn" title="Forward 10 seconds" aria-label="Forward 10 seconds">&#9197;</button>
-  </div>
-
-  <div class="status" id="status">Tap play to listen</div>
-</div>
-
-<a class="yt-link" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
-<button class="letter-btn" id="letterBtn">&#128140; Read the letter</button>
-
-<div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
-</div>
-
-<div id="letterWrap">
-  <div class="letter-card">
-    <h2>A letter for you</h2>
-    <div class="salutation">Dear Sanam,</div>
-    <p>Some songs you hear once and never forget. You are like that. From the first time I saw you, something quietly changed, and every ordinary day since has carried a little of your light in it.</p>
-    <p>You are lovely in the way you smile, the way it reaches your eyes before you even realise it. You are lovely in the way you talk, in your laugh, and in the small kindnesses you do without thinking twice.</p>
-    <p>Most of all, you make ordinary days feel special. A normal afternoon, a short conversation, a simple hello from you, and somehow the whole day feels lighter and warmer. That is a rare thing, and I do not think you know how much it means.</p>
-    <p>So I wrote it down, properly, where it will not get lost. Someone notices you. Someone is grateful that you are exactly the way you are.</p>
-    <div class="sign">With all my heart,<br><b>Saurabh</b></div>
-  </div>
-
-  <div class="question" id="questionBox">
-    <h3>One last question</h3>
-    <p>This little song had a game, a melody and a letter. It was all walking towards one small question.</p>
-    <h3>Can we date?</h3>
-    <div class="qbtns" id="qbtns">
-      <button class="qbtn yes" id="yesBtn">Yes</button>
-      <button class="qbtn no" id="noBtn">No</button>
+  <div class="card">
+    <div class="cover">
+      <div class="fallback" id="coverFallback"><div class="note">&#9834;</div><div class="word">O SANAM</div></div>
+      <img src="https://i.ytimg.com/vi/FPoDwu3odT8/maxresdefault.jpg" alt="O Sanam cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/FPoDwu3odT8/hqdefault.jpg';}else{this.style.display='none';document.getElementById('coverFallback').style.display='flex';}">
+      <span class="badge">OFFICIAL AUDIO</span>
+      <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
     </div>
+
+    <div class="kicker">A song for you</div>
+    <h1>O Sanam</h1>
+    <div class="artist">Akhil Sachdeva ft. Sara Gurpal</div>
+    <div class="meta">Single &middot; 2023</div>
+    <div class="divider"></div>
+
+    <div class="progress-wrap">
+      <div class="progress" id="progress"><div class="fill" id="fill"></div></div>
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="cbtn small" id="rewBtn" title="Back 10 seconds" aria-label="Back 10 seconds">&#9198;</button>
+      <button class="play" id="playBtn" title="Play / Pause" aria-label="Play or pause">&#9654;</button>
+      <button class="cbtn small" id="fwdBtn" title="Forward 10 seconds" aria-label="Forward 10 seconds">&#9197;</button>
+    </div>
+
+    <div class="status" id="status">Tap play to listen</div>
   </div>
 
-  <div class="happy" id="happyBox">
-    <h3>You just made this a happy story &#10084;</h3>
-    <p>Thank you for popping the heart, listening to the song and reading the letter, and most of all, for saying yes. Here is to long talks, small surprises, and many pages still to come.</p>
-  </div>
+  <a class="yt-link" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
 
-  <button class="back-link" id="backBtn">&larr; Back to the music</button>
+  <div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -338,260 +270,6 @@ progress.addEventListener('click', function (e) {
 setTimeout(function () {
   if (!playerReady) setStatus('Still loading the player — check your connection.');
 }, 8000);
-
-/* ---------- Balloon pop game: bow & arrow ---------- */
-(function () {
-  var cv = document.getElementById('gameCanvas');
-  var ctx = cv.getContext('2d');
-  var W = cv.width, H = cv.height;
-  var TOTAL = 1, popped = 0, done = false;
-  var winEl = document.getElementById('winMsg');
-  var COLORS = ['#e91e63'];
-  var balloons = [], arrows = [], parts = [];
-  var bow = { x: W / 2, y: H - 70 };
-  var aim = -Math.PI / 2; // straight up
-  var audioCtx = null;
-
-  function popSound() {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(700, audioCtx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.09);
-      g.gain.setValueAtTime(0.25, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + 0.13);
-    } catch (e) {}
-  }
-  function spawnBalloon(i) {
-    return {
-      x: W / 2 + (Math.random() * 120 - 60),
-      y: H + 60,
-      r: 36,
-      vy: 0.55 + Math.random() * 0.25,
-      sway: Math.random() * Math.PI * 2,
-      swaySp: 0.01,
-      color: COLORS[0],
-      alive: true
-    };
-  }
-  for (var i = 0; i < TOTAL; i++) balloons.push(spawnBalloon(i));
-
-  function burst(b) {
-    for (var k = 0; k < 16; k++) {
-      var a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
-      parts.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 22 + Math.random() * 10, color: b.color, r: 3 + Math.random() * 4 });
-    }
-  }
-  function fire() {
-    if (done || arrows.length >= 5) return;
-    arrows.push({ x: bow.x, y: bow.y, vx: Math.cos(aim) * 26, vy: Math.sin(aim) * 26, len: 52 });
-  }
-  function pointFromEvent(e) {
-    var r = cv.getBoundingClientRect();
-    var cx = (e.touches ? e.touches[0].clientX : e.clientX);
-    var cy = (e.touches ? e.touches[0].clientY : e.clientY);
-    return { x: (cx - r.left) * (W / r.width), y: (cy - r.top) * (H / r.height) };
-  }
-  function updateAim(e) {
-    var p = pointFromEvent(e);
-    var dx = p.x - bow.x, dy = p.y - bow.y;
-    if (dy < -10) aim = Math.atan2(dy, dx);
-  }
-  cv.addEventListener('pointermove', updateAim);
-  cv.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
-    updateAim(e);
-    fire();
-  });
-
-  function unlock() {
-    done = true;
-    winEl.classList.add('show');
-    setTimeout(function () {
-      document.getElementById('game').style.display = 'none';
-      document.getElementById('playerWrap').classList.add('show');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1100);
-  }
-  document.getElementById('skipBtn').addEventListener('click', function () {
-    document.getElementById('game').style.display = 'none';
-    document.getElementById('playerWrap').classList.add('show');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  function heartPath(x, y, s) {
-    ctx.beginPath();
-    for (var t = 0; t <= Math.PI * 2 + 0.1; t += 0.1) {
-      var hx = 16 * Math.pow(Math.sin(t), 3);
-      var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      var px = x + hx * s / 16;
-      var py = y - hy * s / 16;
-      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  }
-  function drawBalloon(b) {
-    var s = b.r; // heart half-width ~ s
-    // string from the bottom tip of the heart
-    ctx.strokeStyle = 'rgba(61,21,34,.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(b.x, b.y + s * 1.05);
-    ctx.quadraticCurveTo(b.x + 14, b.y + s * 1.5, b.x - 6, b.y + s * 1.95);
-    ctx.stroke();
-    // heart body with pink gradient
-    var g = ctx.createRadialGradient(b.x - s * 0.3, b.y - s * 0.35, s * 0.1, b.x, b.y, s * 1.4);
-    g.addColorStop(0, '#ff8fb0');
-    g.addColorStop(0.4, b.color);
-    g.addColorStop(1, '#c2185b');
-    heartPath(b.x, b.y, s);
-    ctx.fillStyle = g;
-    ctx.fill();
-    // shine
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.beginPath();
-    ctx.ellipse(b.x - s * 0.32, b.y - s * 0.38, s * 0.13, s * 0.2, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  function drawBow() {
-    var bx = bow.x, by = bow.y;
-    // arrow nocked on the string, pointing along aim
-    var ax = bx + Math.cos(aim) * 46, ay = by + Math.sin(aim) * 46;
-    var px = Math.cos(aim + Math.PI / 2), py = Math.sin(aim + Math.PI / 2);
-    // bow arc (perpendicular to aim)
-    ctx.strokeStyle = '#8d2b3d';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(bx, by, 44, aim + Math.PI / 2 - 1.05, aim + Math.PI / 2 + 1.05);
-    ctx.stroke();
-    // string
-    ctx.strokeStyle = '#3d1522';
-    ctx.lineWidth = 2;
-    var t1x = bx + Math.cos(aim + Math.PI / 2 - 1.05) * 44, t1y = by + Math.sin(aim + Math.PI / 2 - 1.05) * 44;
-    var t2x = bx + Math.cos(aim + Math.PI / 2 + 1.05) * 44, t2y = by + Math.sin(aim + Math.PI / 2 + 1.05) * 44;
-    ctx.beginPath();
-    ctx.moveTo(t1x, t1y); ctx.lineTo(bx - Math.cos(aim) * 6, by - Math.sin(aim) * 6); ctx.lineTo(t2x, t2y);
-    ctx.stroke();
-    // nocked arrow
-    ctx.strokeStyle = '#5b2a37';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(bx - Math.cos(aim) * 14, by - Math.sin(aim) * 14);
-    ctx.lineTo(ax, ay);
-    ctx.stroke();
-    ctx.fillStyle = '#5b2a37';
-    ctx.beginPath();
-    ctx.moveTo(ax + Math.cos(aim) * 12, ay + Math.sin(aim) * 12);
-    ctx.lineTo(ax - Math.cos(aim) * 4 + px * 7, ay - Math.sin(aim) * 4 + py * 7);
-    ctx.lineTo(ax - Math.cos(aim) * 4 - px * 7, ay - Math.sin(aim) * 4 - py * 7);
-    ctx.closePath();
-    ctx.fill();
-  }
-  function drawArrow(a) {
-    var ang = Math.atan2(a.vy, a.vx);
-    var px = Math.cos(ang + Math.PI / 2), py = Math.sin(ang + Math.PI / 2);
-    ctx.strokeStyle = '#5b2a37';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(a.x - Math.cos(ang) * a.len, a.y - Math.sin(ang) * a.len);
-    ctx.lineTo(a.x, a.y);
-    ctx.stroke();
-    ctx.fillStyle = '#5b2a37';
-    ctx.beginPath();
-    ctx.moveTo(a.x + Math.cos(ang) * 14, a.y + Math.sin(ang) * 14);
-    ctx.lineTo(a.x - Math.cos(ang) * 2 + px * 7, a.y - Math.sin(ang) * 2 + py * 7);
-    ctx.lineTo(a.x - Math.cos(ang) * 2 - px * 7, a.y - Math.sin(ang) * 2 - py * 7);
-    ctx.closePath();
-    ctx.fill();
-  }
-  function frame() {
-    if (done) return;
-    ctx.clearRect(0, 0, W, H);
-    // balloons
-    for (var i = 0; i < balloons.length; i++) {
-      var b = balloons[i];
-      if (!b.alive) continue;
-      b.y -= b.vy;
-      b.sway += b.swaySp;
-      b.x += Math.sin(b.sway) * 0.6;
-      if (b.y < -80) { var nb = spawnBalloon(i); b.x = nb.x; b.y = H + 40; b.vy = nb.vy; }
-      drawBalloon(b);
-    }
-    // arrows
-    for (var j = arrows.length - 1; j >= 0; j--) {
-      var a = arrows[j];
-      a.x += a.vx; a.y += a.vy;
-      drawArrow(a);
-      var hit = false;
-      for (var k = 0; k < balloons.length; k++) {
-        var bl = balloons[k];
-        if (!bl.alive) continue;
-        var dx = a.x - bl.x, dy = a.y - bl.y;
-        if (dx * dx + dy * dy < (bl.r + 8) * (bl.r + 8)) {
-          bl.alive = false;
-          burst(bl);
-          popSound();
-          popped++;
-          hit = true;
-          if (popped >= TOTAL) { setTimeout(unlock, 250); }
-          break;
-        }
-      }
-      if (hit || a.x < -60 || a.x > W + 60 || a.y < -60 || a.y > H + 60) arrows.splice(j, 1);
-    }
-    // particles
-    for (var m = parts.length - 1; m >= 0; m--) {
-      var pt = parts[m];
-      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life--;
-      if (pt.life <= 0) { parts.splice(m, 1); continue; }
-      ctx.globalAlpha = Math.min(1, pt.life / 15);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    drawBow();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-
-/* ---------- Letter: show, dodge the No, happy ending ---------- */
-(function () {
-  var playerWrap = document.getElementById('playerWrap');
-  var letterWrap = document.getElementById('letterWrap');
-  document.getElementById('letterBtn').addEventListener('click', function () {
-    playerWrap.classList.remove('show');
-    letterWrap.classList.add('show');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  document.getElementById('backBtn').addEventListener('click', function () {
-    letterWrap.classList.remove('show');
-    playerWrap.classList.add('show');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  var noBtn = document.getElementById('noBtn');
-  var qbtns = document.getElementById('qbtns');
-  function dodge() {
-    var maxX = Math.max(0, qbtns.clientWidth - noBtn.offsetWidth - 8);
-    var maxY = 70;
-    noBtn.style.position = 'absolute';
-    noBtn.style.left = (4 + Math.random() * maxX) + 'px';
-    noBtn.style.top = (Math.random() * maxY - 10) + 'px';
-  }
-  noBtn.addEventListener('pointerenter', dodge);
-  noBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); dodge(); });
-  document.getElementById('yesBtn').addEventListener('click', function () {
-    document.getElementById('questionBox').style.display = 'none';
-    document.getElementById('happyBox').classList.add('show');
-  });
-})();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
