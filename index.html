@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>O Sanam — Akhil Sachdeva | Music Player</title>
+<meta name="description" content="Listen to O Sanam by Akhil Sachdeva featuring Sara Gurpal. A minimalist pink music player.">
+<meta name="theme-color" content="#e91e63">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #fff5f7 0%, #ffe4ec 45%, #ffd6e2 100%);
+    color: #3d1522;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 18px 40px;
+  }
+  .brand {
+    display:flex; align-items:center; gap:9px;
+    font-size:13px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+    color:#c2185b; margin-bottom:22px;
+  }
+  .brand img { width:26px; height:26px; border-radius:8px; }
+  .card {
+    width:100%; max-width:400px;
+    background:#ffffff;
+    border-radius:28px;
+    box-shadow: 0 20px 50px rgba(233,30,99,.18), 0 2px 8px rgba(233,30,99,.08);
+    padding:26px 24px 22px;
+    text-align:center;
+  }
+  .cover {
+    position:relative; width:100%; aspect-ratio:16/9; border-radius:18px; overflow:hidden;
+    background:#ffd6e2; box-shadow:0 10px 24px rgba(233,30,99,.20);
+  }
+  .cover img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cover .fallback {
+    position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#ff8fb0,#e91e63); color:#fff;
+  }
+  .cover .fallback .note { font-size:64px; line-height:1; }
+  .cover .fallback .word { font-size:15px; font-weight:800; letter-spacing:4px; margin-top:8px; }
+  .cover .badge {
+    position:absolute; left:10px; top:10px;
+    background:rgba(0,0,0,.55); color:#fff; font-size:11px; font-weight:700;
+    letter-spacing:1px; padding:4px 9px; border-radius:20px;
+  }
+  .eq {
+    display:none; position:absolute; right:12px; bottom:10px; gap:3px; align-items:flex-end; height:20px;
+  }
+  .eq.on { display:flex; }
+  .eq span { width:3px; background:#fff; border-radius:2px; animation:eq 0.9s ease-in-out infinite; }
+  .eq span:nth-child(1){ height:40%; animation-delay:0s; }
+  .eq span:nth-child(2){ height:90%; animation-delay:.15s; }
+  .eq span:nth-child(3){ height:55%; animation-delay:.3s; }
+  .eq span:nth-child(4){ height:75%; animation-delay:.45s; }
+  @keyframes eq { 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
+  h1 { font-size:26px; font-weight:800; letter-spacing:.2px; margin:20px 0 4px; color:#2b0e1a; }
+  .artist { font-size:15px; color:#8a4a5e; margin-bottom:4px; }
+  .meta { font-size:12px; color:#b07a8c; letter-spacing:1px; text-transform:uppercase; margin-bottom:18px; }
+  .progress-wrap { margin:6px 0 4px; }
+  .progress {
+    width:100%; height:6px; border-radius:3px; background:#f7d3de;
+    cursor:pointer; position:relative; overflow:hidden;
+  }
+  .progress .fill { height:100%; width:0%; background:linear-gradient(90deg,#ff5c8a,#e91e63); border-radius:3px; }
+  .times { display:flex; justify-content:space-between; font-size:12px; color:#a35c72; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .controls { display:flex; align-items:center; justify-content:center; gap:22px; margin:18px 0 8px; }
+  .cbtn {
+    border:none; background:none; cursor:pointer; color:#c2185b;
+    font-size:20px; width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, transform .1s;
+  }
+  .cbtn:active { transform:scale(.92); }
+  .cbtn:hover { background:#fdeef3; }
+  .cbtn.small { font-size:15px; width:40px; height:40px; }
+  .cbtn.active { background:#fdeef3; box-shadow:inset 0 0 0 1.5px #e91e63; }
+  .play {
+    width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#ff5c8a,#e91e63);
+    color:#fff; font-size:28px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 24px rgba(233,30,99,.45);
+    transition:transform .1s;
+  }
+  .play:active { transform:scale(.94); }
+  .vol-row { display:flex; align-items:center; gap:10px; margin:10px 4px 0; }
+  .vol-row .vicon { font-size:16px; color:#c2185b; }
+  input[type=range] { -webkit-appearance:none; appearance:none; flex:1; height:5px; border-radius:3px; background:#f7d3de; outline:none; cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none; width:16px; height:16px; border-radius:50%;
+    background:#e91e63; border:2.5px solid #fff; box-shadow:0 1px 5px rgba(233,30,99,.4);
+  }
+  input[type=range]::-moz-range-thumb {
+    width:14px; height:14px; border-radius:50%;
+    background:#e91e63; border:2.5px solid #fff; box-shadow:0 1px 5px rgba(233,30,99,.4);
+  }
+  .status { font-size:12px; color:#b07a8c; min-height:16px; margin-top:12px; }
+  .credits {
+    width:100%; max-width:400px; margin-top:18px;
+    background:rgba(255,255,255,.65); border:1px solid rgba(233,30,99,.12);
+    border-radius:20px; padding:16px 18px; font-size:13px; line-height:1.7; color:#6d3a4b;
+  }
+  .credits b { color:#c2185b; }
+  .credits h2 { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#c2185b; margin-bottom:6px; }
+  .yt-link {
+    display:inline-flex; align-items:center; gap:7px; margin-top:16px;
+    color:#e91e63; font-size:14px; font-weight:700; text-decoration:none;
+    border:1.5px solid #e91e63; padding:9px 18px; border-radius:30px;
+    transition:background .15s, color .15s;
+  }
+  .yt-link:hover { background:#e91e63; color:#fff; }
+  .foot { margin-top:20px; font-size:11px; color:#c08a9b; text-align:center; }
+  #ytplayer { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
+  @media (max-width:380px){ h1{font-size:23px;} .controls{gap:14px;} }
+</style>
+</head>
+<body>
+<div id="ytplayer"></div>
+
+<div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
+
+<div class="card">
+  <div class="cover">
+    <div class="fallback" id="coverFallback"><div class="note">&#9834;</div><div class="word">O SANAM</div></div>
+    <img src="https://i.ytimg.com/vi/FPoDwu3odT8/maxresdefault.jpg" alt="O Sanam cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/FPoDwu3odT8/hqdefault.jpg';}else{this.style.display='none';document.getElementById('coverFallback').style.display='flex';}">
+    <span class="badge">OFFICIAL AUDIO</span>
+    <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <h1>O Sanam</h1>
+  <div class="artist">Akhil Sachdeva ft. Sara Gurpal</div>
+  <div class="meta">Single &middot; 2023</div>
+
+  <div class="progress-wrap">
+    <div class="progress" id="progress"><div class="fill" id="fill"></div></div>
+    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  </div>
+
+  <div class="controls">
+    <button class="cbtn small" id="rewBtn" title="Back 10 seconds" aria-label="Back 10 seconds">&#9198;</button>
+    <button class="play" id="playBtn" title="Play / Pause" aria-label="Play or pause">&#9654;</button>
+    <button class="cbtn small" id="fwdBtn" title="Forward 10 seconds" aria-label="Forward 10 seconds">&#9197;</button>
+    <button class="cbtn small" id="repBtn" title="Repeat" aria-label="Repeat">&#8635;</button>
+  </div>
+
+  <div class="vol-row">
+    <span class="vicon">&#128266;</span>
+    <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume">
+  </div>
+
+  <div class="status" id="status">Tap play to listen</div>
+</div>
+
+<div class="credits">
+  <h2>Credits</h2>
+  <b>Singer, Lyrics &amp; Music:</b> Akhil Sachdeva<br>
+  <b>Featuring:</b> Sara Gurpal<br>
+  <b>Music Production &amp; Guitar:</b> Vaibhav Pani<br>
+  <b>Flute:</b> Ritesh Prasanna<br>
+  <b>Video Director:</b> Robby Singh<br>
+  <b>Produced by:</b> Sunita Sachdeva &amp; FanTiger
+</div>
+
+<a class="yt-link" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
+
+<div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+var VIDEO_ID = 'FPoDwu3odT8';
+var player = null, playerReady = false, repeat = false, timer = null, duration = 0;
+var playBtn = document.getElementById('playBtn');
+var statusEl = document.getElementById('status');
+var eq = document.getElementById('eq');
+var fill = document.getElementById('fill');
+var curEl = document.getElementById('cur');
+var durEl = document.getElementById('dur');
+var progress = document.getElementById('progress');
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  var m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function setStatus(t) { statusEl.textContent = t; }
+function setPlaying(on) {
+  playBtn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
+  eq.classList.toggle('on', on);
+}
+
+function onYouTubeIframeAPIReady() {
+  try {
+    player = new YT.Player('ytplayer', {
+      videoId: VIDEO_ID,
+      playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
+      events: {
+        onReady: function (e) {
+          playerReady = true;
+          duration = player.getDuration() || 0;
+          durEl.textContent = fmt(duration);
+          player.setVolume(80);
+          setStatus('Ready — tap play to listen');
+        },
+        onStateChange: function (e) {
+          if (e.data === YT.PlayerState.PLAYING) {
+            setPlaying(true); setStatus('Now playing');
+            startTimer();
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            setPlaying(false); setStatus('Paused');
+            stopTimer();
+          } else if (e.data === YT.PlayerState.ENDED) {
+            setPlaying(false); stopTimer();
+            if (repeat) { player.seekTo(0); player.playVideo(); }
+            else { setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress(); }
+          } else if (e.data === YT.PlayerState.BUFFERING) {
+            setStatus('Loading…');
+          }
+        },
+        onError: function () { setStatus('Could not load the audio — check your connection and try again.'); }
+      }
+    });
+  } catch (err) { setStatus('Player failed to load. Try opening the YouTube link below.'); }
+}
+function startTimer() { stopTimer(); timer = setInterval(updateProgress, 250); }
+function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+function updateProgress() {
+  if (!playerReady || !player) return;
+  try {
+    duration = player.getDuration() || duration;
+    var t = player.getCurrentTime() || 0;
+    durEl.textContent = fmt(duration);
+    curEl.textContent = fmt(t);
+    fill.style.width = duration > 0 ? Math.min(100, (t / duration) * 100) + '%' : '0%';
+  } catch (err) {}
+}
+
+playBtn.addEventListener('click', function () {
+  if (!playerReady || !player) { setStatus('Player still loading — please wait a moment.'); return; }
+  var st = player.getPlayerState();
+  if (st === YT.PlayerState.PLAYING) player.pauseVideo();
+  else player.playVideo();
+});
+document.getElementById('rewBtn').addEventListener('click', function () {
+  if (!playerReady || !player) return;
+  player.seekTo(Math.max(0, (player.getCurrentTime() || 0) - 10), true); updateProgress();
+});
+document.getElementById('fwdBtn').addEventListener('click', function () {
+  if (!playerReady || !player) return;
+  player.seekTo(Math.min(duration, (player.getCurrentTime() || 0) + 10), true); updateProgress();
+});
+document.getElementById('repBtn').addEventListener('click', function () {
+  repeat = !repeat;
+  this.classList.toggle('active', repeat);
+  setStatus(repeat ? 'Repeat on' : 'Repeat off');
+});
+document.getElementById('vol').addEventListener('input', function () {
+  if (playerReady && player) player.setVolume(parseInt(this.value, 10));
+});
+progress.addEventListener('click', function (e) {
+  if (!playerReady || !player || !duration) return;
+  var r = progress.getBoundingClientRect();
+  var frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  player.seekTo(frac * duration, true); updateProgress();
+});
+// If the YouTube API never loads (offline), say so after a few seconds.
+setTimeout(function () {
+  if (!playerReady) setStatus('Still loading the player — check your connection.');
+}, 8000);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
