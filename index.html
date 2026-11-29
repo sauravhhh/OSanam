@@ -156,12 +156,21 @@
   }
   .play:active { transform:scale(.94); }
   .status { font-size:13px; color:var(--ink-soft); min-height:18px; margin-top:10px; font-style:italic; }
-  /* ---------- playlist ---------- */
+/* ---------- playlist ---------- */
   .playlist-card {
     width:100%; max-width:440px; margin-top:18px;
     background:var(--card); border-radius:22px; box-shadow:var(--shadow);
     padding:18px 14px 10px; text-align:left;
   }
+  .pl-tabs { display:flex; gap:6px; overflow-x:auto; padding:2px 6px 10px; scrollbar-width:none; }
+  .pl-tabs::-webkit-scrollbar { display:none; }
+  .pl-tabs button {
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    font-size:12px; font-weight:700; font-family:inherit; white-space:nowrap;
+    padding:7px 12px; border-radius:18px; cursor:pointer; touch-action:manipulation;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .pl-tabs button.on { background:var(--rose); border-color:var(--rose); color:#fff; }
   .playlist-card h2 {
     font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
     color:var(--rose); margin:0 6px 10px;
@@ -298,7 +307,8 @@
   </div>
 
   <div class="playlist-card">
-    <h2>Indipop &middot; 8 songs</h2>
+    <div class="pl-tabs" id="plTabs"></div>
+    <h2 id="playlistTitle">Indipop Love &middot; 14 songs</h2>
     <div id="playlist"></div>
   </div>
 
@@ -357,16 +367,74 @@
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-var SONGS = [
-  { id: 'FPoDwu3odT8', title: 'O Sanam', artist: 'Akhil Sachdeva ft. Sara Gurpal' },
-  { id: 'JVtKEX90SZ0', title: 'Bayaan (Maand)', artist: 'Bayaan, Hasan Raheem, Rovalio' },
-  { id: 'CV315UIeOZg', title: 'Chaand Baaliyan', artist: 'Aditya A' },
-  { id: 'vA86QFrXoho', title: 'Alag Aasmaan', artist: 'Anuv Jain' },
-  { id: 'BmUe3-sfr7E', title: 'Kasoor', artist: 'Prateek Kuhad' },
-  { id: '6FewJvQDTmA', title: 'Co2', artist: 'Prateek Kuhad' },
-  { id: 'QsMiuxEU9PM', title: 'Thandi Hawa', artist: 'Ritviz' },
-  { id: '3F_fzCR-TNk', title: 'Baatein', artist: 'Raghav Chaitanya' }
+var PLAYLISTS = [
+  { name: 'Indipop Love', songs: [
+    { id: 'FPoDwu3odT8', title: 'O Sanam', artist: 'Akhil Sachdeva ft. Sara Gurpal' },
+    { id: 'gJLVTKhTnog', title: 'Husn', artist: 'Anuv Jain' },
+    { id: 'ilNt2bikxDI', title: 'Jo Tum Mere Ho', artist: 'Anuv Jain' },
+    { id: 'SmaY7RfBgas', title: 'Gul', artist: 'Anuv Jain' },
+    { id: 'zx0YGEi32r0', title: 'Mazaak', artist: 'Anuv Jain' },
+    { id: '9fKQJcbd-jY', title: 'Inaam', artist: 'Anuv Jain' },
+    { id: 'eK0IIyBlYew', title: 'Tera Zikr', artist: 'Darshan Raval' },
+    { id: 'fIip0BH6z7I', title: 'Ek Tarfa', artist: 'Darshan Raval' },
+    { id: 'QCXaa1mEUK0', title: 'Hawa Banke', artist: 'Darshan Raval' },
+    { id: '-BpDVIv_860', title: 'Tum Jab Paas', artist: 'Prateek Kuhad' },
+    { id: 'dM8qSLS8r54', title: 'Aahista', artist: 'Ankur Tewari' },
+    { id: 'jL27HdBJx1U', title: 'Dheere Se', artist: 'The Yellow Diary' },
+    { id: 'xOsZj48vXGA', title: 'Roz Roz', artist: 'The Yellow Diary ft. Shilpa Rao' },
+    { id: 'OJLRRMye4YI', title: 'Walk With Me', artist: 'Taba Chake' }
+  ]},
+  { name: 'Indipop Hits', songs: [
+    { id: 'CV315UIeOZg', title: 'Chaand Baaliyan', artist: 'Aditya A' },
+    { id: 'vA86QFrXoho', title: 'Alag Aasmaan', artist: 'Anuv Jain' },
+    { id: 'BmUe3-sfr7E', title: 'Kasoor', artist: 'Prateek Kuhad' },
+    { id: 'PJWemSzExXs', title: 'Baarishein', artist: 'Anuv Jain' },
+    { id: '2FhgKp_lfJQ', title: 'Afsos', artist: 'Anuv Jain ft. AP Dhillon' },
+    { id: 'hUORvCLETbI', title: 'Meri Baaton Mein Tu', artist: 'Anuv Jain' },
+    { id: '0P3Gt-60yLc', title: 'Mishri', artist: 'Anuv Jain' },
+    { id: '6BYIKEH0RCQ', title: 'Liggi', artist: 'Ritviz' },
+    { id: '0gosur3db5I', title: 'Udd Gaye', artist: 'Ritviz' },
+    { id: '97NWNz9kgxU', title: 'Jeet', artist: 'Ritviz' },
+    { id: 'sFMRqxCexDk', title: 'Choo Lo', artist: 'The Local Train' },
+    { id: 'V40dPPFqZgg', title: 'Vaaqif', artist: 'The Local Train' },
+    { id: '2zjboLjIt8w', title: 'Marz', artist: 'The Yellow Diary' },
+    { id: 'eWjGh61Gacg', title: 'Baaki Baatein Peene Baad', artist: 'Arjun Kanungo ft. Badshah' }
+  ]},
+  { name: 'Chill Indipop', songs: [
+    { id: '6FewJvQDTmA', title: 'Co2', artist: 'Prateek Kuhad' },
+    { id: '3F_fzCR-TNk', title: 'Baatein', artist: 'Raghav Chaitanya' },
+    { id: 'QsMiuxEU9PM', title: 'Thandi Hawa', artist: 'Ritviz' },
+    { id: 'JVtKEX90SZ0', title: 'Bayaan (Maand)', artist: 'Bayaan, Hasan Raheem, Rovalio' },
+    { id: 'Il7Nv270zNk', title: 'cold/mess', artist: 'Prateek Kuhad' },
+    { id: '71s5tNDvPN0', title: 'Just Like A Movie', artist: 'Prateek Kuhad' },
+    { id: 'Tslc6jbfkFE', title: 'Yeh Pal', artist: 'Prateek Kuhad' },
+    { id: 'NYyA9Ks3TKk', title: 'Dil Beparvah', artist: 'Ankur Tewari & Prateek Kuhad' },
+    { id: '_kUrW9SEaJc', title: 'Sage', artist: 'Ritviz' },
+    { id: 'SMYlmmHQ2IQ', title: 'Chalo Chalein', artist: 'Ritviz ft. Seedhe Maut' },
+    { id: 'LMEdbBK4bk0', title: 'Khoj (Passing By)', artist: 'When Chai Met Toast' },
+    { id: 'TwBJ6cYnGBU', title: 'Kahaani', artist: 'When Chai Met Toast' },
+    { id: 'fYiVvgjuvnU', title: 'Break Free', artist: 'When Chai Met Toast' },
+    { id: 'TYonrMhgLZ0', title: 'Believe', artist: 'When Chai Met Toast' }
+  ]},
+  { name: 'Indipop Mix', songs: [
+    { id: 'MGMh7kYzNqo', title: 'Maaeri', artist: 'Euphoria' },
+    { id: 'ecPMVO7JuTo', title: 'Dooba Dooba', artist: 'Silk Route' },
+    { id: 'U77d9912lrw', title: 'Aaftaab', artist: 'The Local Train' },
+    { id: 'S3Wimxxq7xc', title: 'Gustaakh', artist: 'The Local Train' },
+    { id: '9LjKAt6SkdQ', title: 'Khudi', artist: 'The Local Train' },
+    { id: 'Cdys7CdwZac', title: 'Shaayad', artist: 'Taba Chake' },
+    { id: 'mg291dg1nHI', title: 'Udd Chala', artist: 'Taba Chake' },
+    { id: '5uBlLI1a_lA', title: 'Aao Chalein', artist: 'Taba Chake' },
+    { id: 'lZ-O5K6ssII', title: 'Rush', artist: 'Mali' },
+    { id: 'IbDBRsOhpRA', title: 'Age of Limbo', artist: 'Mali' },
+    { id: 'vpnHc0jSJE0', title: 'Tu Na Mera', artist: 'Arjun Kanungo' },
+    { id: 'SjLzmWd3jBQ', title: 'Afzai', artist: 'The Yellow Diary' },
+    { id: 'jBTVzb2vg0U', title: 'When We Feel Young', artist: 'When Chai Met Toast' }
+  ]}
 ];
+var currentPlaylist = 0;
+try { var sp = parseInt(localStorage.getItem('osanam-playlist') || '0', 10); if (!isNaN(sp) && sp >= 0 && sp < PLAYLISTS.length) currentPlaylist = sp; } catch (e) {}
+var SONGS = PLAYLISTS[currentPlaylist].songs;
 var current = 0;
 /* Two hidden players: the active one plays, the idle one preloads the next song. */
 var playerA = null, playerB = null;
@@ -451,6 +519,29 @@ coverImg.addEventListener('error', function () {
     coverImg.style.display = 'none';
   }
 });
+
+/* ---------- playlists ---------- */
+function renderPlTabs() {
+  var box = document.getElementById('plTabs');
+  box.innerHTML = '';
+  PLAYLISTS.forEach(function (pl, i) {
+    var b = document.createElement('button');
+    b.className = i === currentPlaylist ? 'on' : '';
+    b.textContent = pl.name;
+    b.addEventListener('click', function () { switchPlaylist(i); });
+    box.appendChild(b);
+  });
+  document.getElementById('playlistTitle').textContent = PLAYLISTS[currentPlaylist].name + ' \u00b7 ' + SONGS.length + ' songs';
+}
+function switchPlaylist(i) {
+  if (i === currentPlaylist) return;
+  currentPlaylist = i;
+  store('playlist', String(i));
+  SONGS = PLAYLISTS[i].songs;
+  prefetchIndex = -1;
+  renderPlTabs();
+  loadSong(0, false);
+}
 
 /* ---------- playlist ---------- */
 function renderPlaylist() {
@@ -676,7 +767,8 @@ document.getElementById('autoplaySwitch').addEventListener('click', function () 
 });
 
 applyArtwork();
-renderPlaylist();
+renderPlTabs();
+updateNowPlaying();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
