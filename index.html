@@ -112,7 +112,7 @@
   }
   .game h2 { font-size:21px; font-weight:800; color:#2b0e1a; }
   .game p { font-size:14px; color:#8a4a5e; margin:6px 0 12px; line-height:1.5; }
-  #gameCanvas { width:100%; height:430px; border-radius:18px; background:linear-gradient(180deg,#ffe9f0,#ffd6e2); display:block; touch-action:none; cursor:crosshair; }
+  #gameCanvas { width:100%; aspect-ratio:720/860; height:auto; border-radius:18px; background:linear-gradient(180deg,#ffe9f0,#ffd6e2); display:block; touch-action:none; cursor:crosshair; }
   .game .win { display:none; font-size:17px; font-weight:800; color:#c2185b; margin:10px 0 2px; }
   .game .win.show { display:block; animation:fadeUp .5s ease; }
   .skip { display:inline-block; margin-top:12px; font-size:13px; color:#b07a8c; text-decoration:underline; cursor:pointer; background:none; border:none; }
@@ -164,6 +164,9 @@
     .progress .fill { border-radius:4px; }
     .play { width:76px; height:76px; }
     .yt-link { margin-top:18px; padding:11px 22px; }
+    .letter-card { padding:22px 18px; }
+    .game { padding:18px 14px 14px; }
+    .question h3 { font-size:20px; }
   }
   @media (max-width:380px){ h1{font-size:23px;} .controls{gap:12px;} }
 </style>
@@ -203,7 +206,6 @@
     <button class="cbtn small" id="rewBtn" title="Back 10 seconds" aria-label="Back 10 seconds">&#9198;</button>
     <button class="play" id="playBtn" title="Play / Pause" aria-label="Play or pause">&#9654;</button>
     <button class="cbtn small" id="fwdBtn" title="Forward 10 seconds" aria-label="Forward 10 seconds">&#9197;</button>
-    <button class="cbtn small" id="repBtn" title="Repeat" aria-label="Repeat">&#8635;</button>
   </div>
 
   <div class="status" id="status">Tap play to listen</div>
@@ -247,7 +249,7 @@
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 var VIDEO_ID = 'FPoDwu3odT8';
-var player = null, playerReady = false, repeat = false, timer = null, duration = 0;
+var player = null, playerReady = false, timer = null, duration = 0;
 var playBtn = document.getElementById('playBtn');
 var statusEl = document.getElementById('status');
 var eq = document.getElementById('eq');
@@ -289,8 +291,7 @@ function onYouTubeIframeAPIReady() {
             stopTimer();
           } else if (e.data === YT.PlayerState.ENDED) {
             setPlaying(false); stopTimer();
-            if (repeat) { player.seekTo(0); player.playVideo(); }
-            else { setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress(); }
+            setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress();
           } else if (e.data === YT.PlayerState.BUFFERING) {
             setStatus('Loading…');
           }
@@ -326,11 +327,6 @@ document.getElementById('rewBtn').addEventListener('click', function () {
 document.getElementById('fwdBtn').addEventListener('click', function () {
   if (!playerReady || !player) return;
   player.seekTo(Math.min(duration, (player.getCurrentTime() || 0) + 10), true); updateProgress();
-});
-document.getElementById('repBtn').addEventListener('click', function () {
-  repeat = !repeat;
-  this.classList.toggle('active', repeat);
-  setStatus(repeat ? 'Repeat on' : 'Repeat off');
 });
 progress.addEventListener('click', function (e) {
   if (!playerReady || !player || !duration) return;
