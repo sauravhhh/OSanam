@@ -61,16 +61,29 @@
     border:none; background:none; cursor:pointer; color:var(--ink-soft);
     font-size:20px; width:38px; height:38px; border-radius:50%;
     display:flex; align-items:center; justify-content:center; touch-action:manipulation;
-    transition:background .15s;
+    transition:background .15s; z-index:5;
   }
   .gear:hover { background:#fbe7e4; }
-  /* ---------- vinyl ---------- */
-  .vinyl-stage { position:relative; width:228px; height:228px; margin:4px auto 0; }
+  /* ---------- cover + vinyl (different sizes) ---------- */
+  .art-stage { position:relative; width:252px; height:190px; margin:4px auto 0; }
+  .cover-wrap {
+    position:absolute; left:0; top:0; width:190px; height:190px; z-index:2;
+    border-radius:16px; overflow:hidden;
+    background:linear-gradient(135deg,#e2738c,#9e3350);
+    box-shadow:0 10px 26px rgba(158,51,80,.28);
+  }
+  .cover-wrap img.cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; z-index:2; }
+  .cover-fallback {
+    position:absolute; inset:0; z-index:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;
+  }
+  .cover-fallback .cf-note { font-size:52px; line-height:1; font-family:"Playfair Display", serif; }
+  .cover-fallback .cf-word { font-size:13px; font-weight:700; letter-spacing:4px; margin-top:10px; }
   .vinyl {
-    width:228px; height:228px; border-radius:50%;
+    position:absolute; right:0; top:11px; width:168px; height:168px; z-index:1;
+    border-radius:50%;
     background: radial-gradient(circle, var(--rose) 0 17%, #d98a9b 17.5% 18.5%, #2b2226 19% 100%);
     box-shadow: var(--shadow), inset 0 0 0 2px rgba(255,255,255,.06);
-    position:relative;
   }
   .vinyl::before {
     content:""; position:absolute; inset:0; border-radius:50%;
@@ -78,12 +91,12 @@
   }
   .vinyl::after {
     content:"\266A"; position:absolute; left:50%; top:50%; transform:translate(-50%,-54%);
-    color:#fff; font-size:1.7rem;
+    color:#fff; font-size:1.4rem;
   }
   .vinyl.spinning { animation: spin 3.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .note {
-    position:absolute; font-size:1.35rem; color:var(--rose); opacity:0; pointer-events:none; z-index:2;
+    position:absolute; font-size:1.35rem; color:var(--rose); opacity:0; pointer-events:none; z-index:3;
   }
   .note.float { animation: noteFloat 2.6s ease-out forwards; }
   @keyframes noteFloat {
@@ -98,8 +111,12 @@
   h1 {
     font-family:"Playfair Display", Georgia, serif; font-size:32px; font-weight:700;
     color:var(--ink); margin:0 0 6px; line-height:1.15;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .artist { font-size:15px; color:var(--ink-soft); margin-bottom:4px; }
+  .artist {
+    font-size:15px; color:var(--ink-soft); margin-bottom:4px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
   .meta { font-size:12px; color:var(--ink-soft); letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; opacity:.8; }
   .divider { width:56px; height:2px; background:var(--gold); border-radius:2px; margin:0 auto 18px; opacity:.7; }
   .progress-wrap { margin:4px 0; }
@@ -165,7 +182,7 @@
   }
   .yt-link:hover { background:var(--rose); color:#fff; }
   .foot { margin-top:22px; font-size:12px; color:var(--ink-soft); text-align:center; opacity:.85; }
-  #ytplayer { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
+  #ytplayer, #ytplayer2 { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
   /* ---------- settings ---------- */
   .settings-overlay {
     display:none; position:fixed; inset:0; z-index:50;
@@ -219,7 +236,9 @@
     .brand { margin-bottom:18px; }
     .card { padding:22px 18px 20px; border-radius:22px; }
     h1 { font-size:29px; }
-    .vinyl-stage, .vinyl { width:210px; height:210px; }
+    .art-stage { width:236px; height:178px; }
+    .cover-wrap { width:178px; height:178px; }
+    .vinyl { width:158px; height:158px; top:10px; }
     .controls { gap:20px; }
     .progress { height:8px; }
     .play { width:76px; height:76px; }
@@ -228,6 +247,7 @@
 </head>
 <body>
 <div id="ytplayer"></div>
+<div id="ytplayer2"></div>
 
 <div class="stage">
   <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
@@ -235,8 +255,12 @@
   <div class="card">
     <button class="gear" id="gearBtn" title="Settings" aria-label="Settings">&#9881;</button>
 
-    <div class="vinyl-stage" id="vinylStage">
+    <div class="art-stage" id="artStage">
       <div class="vinyl" id="vinyl"></div>
+      <div class="cover-wrap">
+        <div class="cover-fallback"><span class="cf-note">&#9834;</span><span class="cf-word" id="coverWord">O SANAM</span></div>
+        <img class="cover" id="coverImg" src="https://i.ytimg.com/vi/FPoDwu3odT8/mqdefault.jpg" alt="Cover art">
+      </div>
     </div>
 
     <div class="kicker">A song for you</div>
@@ -321,16 +345,28 @@ var SONGS = [
   { id: '3F_fzCR-TNk', title: 'Baatein', artist: 'Raghav Chaitanya' }
 ];
 var current = 0;
-var player = null, playerReady = false, timer = null, duration = 0;
+/* Two hidden players: the active one plays, the idle one preloads the next song. */
+var playerA = null, playerB = null;
+var readyA = false, readyB = false;
+var activeKey = 'A';
+var prefetchIndex = -1;
+var timer = null, duration = 0;
 var playBtn = document.getElementById('playBtn');
 var statusEl = document.getElementById('status');
 var vinyl = document.getElementById('vinyl');
-var vinylStage = document.getElementById('vinylStage');
+var artStage = document.getElementById('artStage');
+var coverImg = document.getElementById('coverImg');
+var coverWord = document.getElementById('coverWord');
 var fill = document.getElementById('fill');
 var curEl = document.getElementById('cur');
 var durEl = document.getElementById('dur');
 var progress = document.getElementById('progress');
 var noteTimer = null;
+
+function activePlayer() { return activeKey === 'A' ? playerA : playerB; }
+function idlePlayer() { return activeKey === 'A' ? playerB : playerA; }
+function idleReady() { return activeKey === 'A' ? readyB : readyA; }
+function activeReady() { return activeKey === 'A' ? readyA : readyB; }
 
 /* ---------- settings (persisted) ---------- */
 function store(k, v) { try { localStorage.setItem('osanam-' + k, v); } catch (e) {} }
@@ -339,13 +375,10 @@ var quality = read('quality', 'auto');
 var speed = parseFloat(read('speed', '1'));
 var autoplayNext = read('autoplay', 'on') === 'on';
 
-function applyQuality() {
-  if (!playerReady || !player) return;
-  try { player.setPlaybackQuality(quality); } catch (e) {}
-}
-function applySpeed() {
-  if (!playerReady || !player) return;
-  try { player.setPlaybackRate(speed); } catch (e) {}
+function applySettingsTo(p) {
+  if (!p) return;
+  try { p.setPlaybackQuality(quality); } catch (e) {}
+  try { p.setPlaybackRate(speed); } catch (e) {}
 }
 
 /* ---------- vinyl + floating notes ---------- */
@@ -353,9 +386,9 @@ function floatNote() {
   var n = document.createElement('span');
   n.className = 'note';
   n.textContent = Math.random() < 0.5 ? '\u266A' : '\u266B';
-  n.style.left = (60 + Math.random() * 110) + 'px';
-  n.style.top = (30 + Math.random() * 40) + 'px';
-  vinylStage.appendChild(n);
+  n.style.left = (60 + Math.random() * 130) + 'px';
+  n.style.top = (20 + Math.random() * 40) + 'px';
+  artStage.appendChild(n);
   requestAnimationFrame(function () { n.classList.add('float'); });
   setTimeout(function () { n.remove(); }, 2700);
 }
@@ -364,6 +397,23 @@ function setPlayingUI(on) {
   if (noteTimer) { clearInterval(noteTimer); noteTimer = null; }
   if (on) { noteTimer = setInterval(floatNote, 900); floatNote(); }
 }
+
+/* ---------- cover art ---------- */
+function setCover() {
+  var s = SONGS[current];
+  coverWord.textContent = s.title.toUpperCase();
+  coverImg.dataset.fb = '';
+  coverImg.style.display = 'block';
+  coverImg.src = 'https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg';
+}
+coverImg.addEventListener('error', function () {
+  if (!coverImg.dataset.fb) {
+    coverImg.dataset.fb = '1';
+    coverImg.src = 'https://i.ytimg.com/vi/' + SONGS[current].id + '/hqdefault.jpg';
+  } else {
+    coverImg.style.display = 'none';
+  }
+});
 
 /* ---------- playlist ---------- */
 function renderPlaylist() {
@@ -375,7 +425,10 @@ function renderPlaylist() {
     b.innerHTML = '<img src="https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg" alt="" loading="lazy">' +
       '<span class="tinfo"><span class="tname">' + s.title + '</span><br><span class="tartist">' + s.artist + '</span></span>' +
       '<span class="eq-mini"><span></span><span></span><span></span></span>';
-    b.addEventListener('click', function () { loadSong(i, true); });
+    b.addEventListener('click', function () {
+      if (i === current) { togglePlay(); return; }
+      loadSong(i, true);
+    });
     box.appendChild(b);
   });
 }
@@ -385,23 +438,49 @@ function updateNowPlaying() {
   document.getElementById('songArtist').textContent = s.artist;
   document.getElementById('ytLink').href = 'https://youtu.be/' + s.id;
   document.title = s.title + ' — Indipop Vinyl Player';
+  setCover();
   renderPlaylist();
 }
+
+/* ---------- background preload: cue the next song on the idle player ---------- */
+function cueNextOnIdle() {
+  if (!idleReady()) return;
+  var next = (current + 1) % SONGS.length;
+  if (prefetchIndex === next) return;
+  try {
+    idlePlayer().cueVideoById(SONGS[next].id);
+    prefetchIndex = next;
+    applySettingsTo(idlePlayer());
+  } catch (e) {}
+}
+
 function loadSong(i, autoplay) {
   current = (i + SONGS.length) % SONGS.length;
   updateNowPlaying();
   duration = 0; durEl.textContent = '0:00'; curEl.textContent = '0:00'; fill.style.width = '0%';
   setPlayingUI(false); stopTimer();
-  if (playerReady && player) {
-    try {
-      if (autoplay) player.loadVideoById(SONGS[current].id);
-      else player.cueVideoById(SONGS[current].id);
-    } catch (e) {}
+  if (prefetchIndex === current && idleReady()) {
+    /* The next song was already loaded in the background — swap to that player. */
+    activeKey = activeKey === 'A' ? 'B' : 'A';
+    prefetchIndex = -1;
+    setStatus('Loading ' + SONGS[current].title + '…');
+    if (autoplay) { try { activePlayer().playVideo(); } catch (e) {} }
+    setTimeout(cueNextOnIdle, 600);
+  } else {
+    var ap = activePlayer();
+    if (ap) {
+      try {
+        if (autoplay) ap.loadVideoById(SONGS[current].id);
+        else ap.cueVideoById(SONGS[current].id);
+      } catch (e) {}
+    }
+    prefetchIndex = -1;
     setStatus(autoplay ? 'Loading ' + SONGS[current].title + '…' : 'Ready — tap play to listen');
+    setTimeout(cueNextOnIdle, 600);
   }
 }
 
-/* ---------- player ---------- */
+/* ---------- players ---------- */
 function fmt(s) {
   s = Math.max(0, Math.floor(s || 0));
   var m = Math.floor(s / 60), r = s % 60;
@@ -412,37 +491,60 @@ function setPlaying(on) {
   playBtn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
   setPlayingUI(on);
 }
+function onPlayerReady(key, e) {
+  if (key === 'A') readyA = true; else readyB = true;
+  try { e.target.setVolume(80); } catch (err) {}
+  applySettingsTo(e.target);
+  if (key === 'A') {
+    duration = e.target.getDuration() || 0;
+    durEl.textContent = fmt(duration);
+    setStatus('Ready — tap play to listen');
+  }
+  if (key === 'B') {
+    /* Player B was created already holding song 2, so it is the prefetch. */
+    prefetchIndex = 1 % SONGS.length;
+  }
+}
+function onPlayerStateChange(e) {
+  if (e.target !== activePlayer()) return; /* ignore the idle (prefetch) player */
+  if (e.data === YT.PlayerState.PLAYING) {
+    setPlaying(true); setStatus('Now playing · ' + SONGS[current].title);
+    applySettingsTo(e.target);
+    startTimer();
+    cueNextOnIdle();
+  } else if (e.data === YT.PlayerState.PAUSED) {
+    setPlaying(false); setStatus('Paused');
+    stopTimer();
+  } else if (e.data === YT.PlayerState.ENDED) {
+    setPlaying(false); stopTimer();
+    if (autoplayNext) { loadSong(current + 1, true); }
+    else { setStatus('Finished — tap play to hear it again'); try { e.target.seekTo(0); } catch (err) {} updateProgress(); }
+  } else if (e.data === YT.PlayerState.BUFFERING) {
+    setStatus('Loading…');
+  }
+}
+function onPlayerError(e) {
+  if (e.target !== activePlayer()) return;
+  setStatus('Could not load this song — try another from the list.');
+}
 function onYouTubeIframeAPIReady() {
   try {
-    player = new YT.Player('ytplayer', {
-      videoId: SONGS[current].id,
+    playerA = new YT.Player('ytplayer', {
+      videoId: SONGS[0].id,
       playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
       events: {
-        onReady: function (e) {
-          playerReady = true;
-          duration = player.getDuration() || 0;
-          durEl.textContent = fmt(duration);
-          player.setVolume(80);
-          applyQuality(); applySpeed();
-          setStatus('Ready — tap play to listen');
-        },
-        onStateChange: function (e) {
-          if (e.data === YT.PlayerState.PLAYING) {
-            setPlaying(true); setStatus('Now playing · ' + SONGS[current].title);
-            applyQuality(); applySpeed();
-            startTimer();
-          } else if (e.data === YT.PlayerState.PAUSED) {
-            setPlaying(false); setStatus('Paused');
-            stopTimer();
-          } else if (e.data === YT.PlayerState.ENDED) {
-            setPlaying(false); stopTimer();
-            if (autoplayNext) { loadSong(current + 1, true); }
-            else { setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress(); }
-          } else if (e.data === YT.PlayerState.BUFFERING) {
-            setStatus('Loading…');
-          }
-        },
-        onError: function () { setStatus('Could not load this song — try another from the list.'); }
+        onReady: function (e) { onPlayerReady('A', e); },
+        onStateChange: onPlayerStateChange,
+        onError: onPlayerError
+      }
+    });
+    playerB = new YT.Player('ytplayer2', {
+      videoId: SONGS[1 % SONGS.length].id,
+      playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
+      events: {
+        onReady: function (e) { onPlayerReady('B', e); },
+        onStateChange: onPlayerStateChange,
+        onError: onPlayerError
       }
     });
   } catch (err) { setStatus('Player failed to load. Try opening the YouTube link below.'); }
@@ -450,32 +552,35 @@ function onYouTubeIframeAPIReady() {
 function startTimer() { stopTimer(); timer = setInterval(updateProgress, 250); }
 function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
 function updateProgress() {
-  if (!playerReady || !player) return;
+  var ap = activePlayer();
+  if (!ap) return;
   try {
-    duration = player.getDuration() || duration;
-    var t = player.getCurrentTime() || 0;
+    duration = ap.getDuration() || duration;
+    var t = ap.getCurrentTime() || 0;
     durEl.textContent = fmt(duration);
     curEl.textContent = fmt(t);
     fill.style.width = duration > 0 ? Math.min(100, (t / duration) * 100) + '%' : '0%';
   } catch (err) {}
 }
-
-playBtn.addEventListener('click', function () {
-  if (!playerReady || !player) { setStatus('Player still loading — please wait a moment.'); return; }
-  var st = player.getPlayerState();
-  if (st === YT.PlayerState.PLAYING) player.pauseVideo();
-  else player.playVideo();
-});
+function togglePlay() {
+  var ap = activePlayer();
+  if (!ap || !activeReady()) { setStatus('Player still loading — please wait a moment.'); return; }
+  var st = ap.getPlayerState();
+  if (st === YT.PlayerState.PLAYING) ap.pauseVideo();
+  else ap.playVideo();
+}
+playBtn.addEventListener('click', togglePlay);
 document.getElementById('prevBtn').addEventListener('click', function () { loadSong(current - 1, true); });
 document.getElementById('nextBtn').addEventListener('click', function () { loadSong(current + 1, true); });
 progress.addEventListener('click', function (e) {
-  if (!playerReady || !player || !duration) return;
+  var ap = activePlayer();
+  if (!ap || !activeReady() || !duration) return;
   var r = progress.getBoundingClientRect();
   var frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-  player.seekTo(frac * duration, true); updateProgress();
+  ap.seekTo(frac * duration, true); updateProgress();
 });
 setTimeout(function () {
-  if (!playerReady) setStatus('Still loading the player — check your connection.');
+  if (!activeReady()) setStatus('Still loading the player — check your connection.');
 }, 8000);
 
 /* ---------- settings panel ---------- */
@@ -503,7 +608,8 @@ document.querySelectorAll('#qualitySeg button').forEach(function (b) {
   b.addEventListener('click', function () {
     quality = b.getAttribute('data-q');
     store('quality', quality);
-    applyQuality();
+    applySettingsTo(activePlayer());
+    applySettingsTo(idlePlayer());
     markSeg('qualitySeg', 'data-q', quality);
   });
 });
@@ -511,7 +617,8 @@ document.querySelectorAll('#speedSeg button').forEach(function (b) {
   b.addEventListener('click', function () {
     speed = parseFloat(b.getAttribute('data-r'));
     store('speed', String(speed));
-    applySpeed();
+    applySettingsTo(activePlayer());
+    applySettingsTo(idlePlayer());
     markSeg('speedSeg', 'data-r', speed);
   });
 });
