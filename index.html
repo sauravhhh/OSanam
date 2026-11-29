@@ -103,13 +103,6 @@
     background:#e91e63; border:2.5px solid #fff; box-shadow:0 1px 5px rgba(233,30,99,.4);
   }
   .status { font-size:12px; color:#b07a8c; min-height:16px; margin-top:12px; }
-  .credits {
-    width:100%; max-width:400px; margin-top:18px;
-    background:rgba(255,255,255,.65); border:1px solid rgba(233,30,99,.12);
-    border-radius:20px; padding:16px 18px; font-size:13px; line-height:1.7; color:#6d3a4b;
-  }
-  .credits b { color:#c2185b; }
-  .credits h2 { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#c2185b; margin-bottom:6px; }
   .yt-link {
     display:inline-flex; align-items:center; gap:7px; margin-top:16px;
     color:#e91e63; font-size:14px; font-weight:700; text-decoration:none;
@@ -119,7 +112,19 @@
   .yt-link:hover { background:#e91e63; color:#fff; }
   .foot { margin-top:20px; font-size:11px; color:#c08a9b; text-align:center; }
   #ytplayer { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
-  @media (max-width:380px){ h1{font-size:23px;} .controls{gap:14px;} }
+  .cbtn, .play, .yt-link { touch-action:manipulation; }
+  @media (max-width:480px){
+    body { padding:18px 12px 28px; }
+    .brand { margin-bottom:16px; }
+    .card { padding:20px 16px 18px; border-radius:24px; }
+    h1 { font-size:24px; }
+    .controls { gap:16px; margin:16px 0 6px; }
+    .progress { height:9px; }
+    .progress .fill { border-radius:4px; }
+    .play { width:76px; height:76px; }
+    .yt-link { margin-top:18px; padding:11px 22px; }
+  }
+  @media (max-width:380px){ h1{font-size:23px;} .controls{gap:12px;} }
 </style>
 </head>
 <body>
@@ -157,16 +162,6 @@
   </div>
 
   <div class="status" id="status">Tap play to listen</div>
-</div>
-
-<div class="credits">
-  <h2>Credits</h2>
-  <b>Singer, Lyrics &amp; Music:</b> Akhil Sachdeva<br>
-  <b>Featuring:</b> Sara Gurpal<br>
-  <b>Music Production &amp; Guitar:</b> Vaibhav Pani<br>
-  <b>Flute:</b> Ritesh Prasanna<br>
-  <b>Video Director:</b> Robby Singh<br>
-  <b>Produced by:</b> Sunita Sachdeva &amp; FanTiger
 </div>
 
 <a class="yt-link" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
