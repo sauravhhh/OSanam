@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Swara — Indipop Music Player</title>
-<meta name="description" content="Swara — an Indipop music player.">
+<title>O Sanam — Indipop Music Player</title>
+<meta name="description" content="O Sanam — an Indipop music player.">
 <meta name="theme-color" content="#9e3350">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -224,7 +224,7 @@
 <div id="ytplayer2"></div>
 
 <div class="stage">
-  <div class="brand"><img src="icon-192.png" alt=""> Swara</div>
+  <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
 
   <div class="card">
     <button class="gear" id="gearBtn" title="Settings" aria-label="Settings">&#9881;</button>
@@ -263,7 +263,7 @@
 
   <a class="yt-link" id="ytLink" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
 
-  <div class="foot">Audio streams from YouTube &middot; Indipop</div>
+  <div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
 </div>
 
 <div class="settings-overlay" id="settingsOverlay">
@@ -391,7 +391,7 @@ function updateNowPlaying() {
   document.getElementById('songTitle').textContent = s.title;
   document.getElementById('songArtist').textContent = s.artist;
   document.getElementById('ytLink').href = 'https://youtu.be/' + s.id;
-  document.title = s.title + ' · Swara';
+  document.title = s.title + ' — Indipop Music Player';
   setCover();
   renderPlaylist();
 }
