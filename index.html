@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>O Sanam — Akhil Sachdeva | A Song For You</title>
-<meta name="description" content="Listen to O Sanam by Akhil Sachdeva featuring Sara Gurpal.">
+<title>O Sanam — Indipop Vinyl Player</title>
+<meta name="description" content="A Teena-style vinyl player for O Sanam and more Indipop songs.">
 <meta name="theme-color" content="#9e3350">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -44,7 +44,7 @@
   .brand {
     display:flex; align-items:center; gap:9px;
     font-size:12px; font-weight:700; letter-spacing:4px; text-transform:uppercase;
-    color:var(--rose); margin-bottom:24px;
+    color:var(--rose); margin-bottom:22px;
   }
   .brand img { width:26px; height:26px; border-radius:8px; }
   .card {
@@ -52,46 +52,56 @@
     background:var(--card);
     border-radius:26px;
     box-shadow: var(--shadow);
-    padding:28px 26px 24px;
+    padding:26px 24px 22px;
     text-align:center;
+    position:relative;
   }
-  .cover {
-    position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden;
-    background:var(--rose-soft); box-shadow:0 10px 26px rgba(158,51,80,.18);
+  .gear {
+    position:absolute; top:14px; right:14px;
+    border:none; background:none; cursor:pointer; color:var(--ink-soft);
+    font-size:20px; width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+    transition:background .15s;
   }
-  .cover img { width:100%; height:100%; object-fit:cover; display:block; }
-  .cover .fallback {
-    position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,#e2738c,#9e3350); color:#fff;
+  .gear:hover { background:#fbe7e4; }
+  /* ---------- vinyl ---------- */
+  .vinyl-stage { position:relative; width:228px; height:228px; margin:4px auto 0; }
+  .vinyl {
+    width:228px; height:228px; border-radius:50%;
+    background: radial-gradient(circle, var(--rose) 0 17%, #d98a9b 17.5% 18.5%, #2b2226 19% 100%);
+    box-shadow: var(--shadow), inset 0 0 0 2px rgba(255,255,255,.06);
+    position:relative;
   }
-  .cover .fallback .note { font-size:58px; line-height:1; font-family:"Playfair Display", serif; }
-  .cover .fallback .word { font-size:14px; font-weight:700; letter-spacing:5px; margin-top:10px; }
-  .cover .badge {
-    position:absolute; left:10px; top:10px;
-    background:rgba(0,0,0,.5); color:#fff; font-size:11px; font-weight:700;
-    letter-spacing:1px; padding:4px 10px; border-radius:20px;
+  .vinyl::before {
+    content:""; position:absolute; inset:0; border-radius:50%;
+    background: repeating-radial-gradient(circle, transparent 0 7px, rgba(255,255,255,.05) 7px 8px);
   }
-  .eq {
-    display:none; position:absolute; right:12px; bottom:10px; gap:3px; align-items:flex-end; height:20px;
+  .vinyl::after {
+    content:"\266A"; position:absolute; left:50%; top:50%; transform:translate(-50%,-54%);
+    color:#fff; font-size:1.7rem;
   }
-  .eq.on { display:flex; }
-  .eq span { width:3px; background:#fff; border-radius:2px; animation:eq 0.9s ease-in-out infinite; }
-  .eq span:nth-child(1){ height:40%; animation-delay:0s; }
-  .eq span:nth-child(2){ height:90%; animation-delay:.15s; }
-  .eq span:nth-child(3){ height:55%; animation-delay:.3s; }
-  .eq span:nth-child(4){ height:75%; animation-delay:.45s; }
-  @keyframes eq { 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
+  .vinyl.spinning { animation: spin 3.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .note {
+    position:absolute; font-size:1.35rem; color:var(--rose); opacity:0; pointer-events:none; z-index:2;
+  }
+  .note.float { animation: noteFloat 2.6s ease-out forwards; }
+  @keyframes noteFloat {
+    0% { opacity:0; transform:translateY(6px) scale(.7); }
+    20% { opacity:1; }
+    100% { opacity:0; transform:translateY(-70px) scale(1.15); }
+  }
   .kicker {
     font-size:12px; font-weight:700; letter-spacing:4px; text-transform:uppercase;
-    color:var(--gold); margin:22px 0 6px;
+    color:var(--gold); margin:20px 0 6px;
   }
   h1 {
-    font-family:"Playfair Display", Georgia, serif; font-size:34px; font-weight:700;
+    font-family:"Playfair Display", Georgia, serif; font-size:32px; font-weight:700;
     color:var(--ink); margin:0 0 6px; line-height:1.15;
   }
   .artist { font-size:15px; color:var(--ink-soft); margin-bottom:4px; }
-  .meta { font-size:12px; color:var(--ink-soft); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; opacity:.8; }
-  .divider { width:56px; height:2px; background:var(--gold); border-radius:2px; margin:0 auto 20px; opacity:.7; }
+  .meta { font-size:12px; color:var(--ink-soft); letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; opacity:.8; }
+  .divider { width:56px; height:2px; background:var(--gold); border-radius:2px; margin:0 auto 18px; opacity:.7; }
   .progress-wrap { margin:4px 0; }
   .progress {
     width:100%; height:6px; border-radius:3px; background:var(--line);
@@ -99,7 +109,7 @@
   }
   .progress .fill { height:100%; width:0%; background:linear-gradient(90deg,var(--rose),var(--rose-deep)); border-radius:3px; }
   .times { display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-top:7px; font-variant-numeric:tabular-nums; }
-  .controls { display:flex; align-items:center; justify-content:center; gap:26px; margin:20px 0 10px; }
+  .controls { display:flex; align-items:center; justify-content:center; gap:26px; margin:18px 0 8px; }
   .cbtn {
     border:none; background:none; cursor:pointer; color:var(--rose-deep);
     font-size:20px; width:46px; height:46px; border-radius:50%;
@@ -108,7 +118,7 @@
   }
   .cbtn:active { transform:scale(.92); }
   .cbtn:hover { background:#fbe7e4; }
-  .cbtn.small { font-size:15px; width:42px; height:42px; }
+  .cbtn.small { font-size:17px; width:44px; height:44px; }
   .play {
     width:74px; height:74px; border-radius:50%; border:none; cursor:pointer;
     background:linear-gradient(135deg,var(--rose),var(--rose-deep));
@@ -118,7 +128,35 @@
     transition:transform .1s; touch-action:manipulation;
   }
   .play:active { transform:scale(.94); }
-  .status { font-size:13px; color:var(--ink-soft); min-height:18px; margin-top:12px; font-style:italic; }
+  .status { font-size:13px; color:var(--ink-soft); min-height:18px; margin-top:10px; font-style:italic; }
+  /* ---------- playlist ---------- */
+  .playlist-card {
+    width:100%; max-width:440px; margin-top:18px;
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+    padding:18px 14px 10px; text-align:left;
+  }
+  .playlist-card h2 {
+    font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+    color:var(--rose); margin:0 6px 10px;
+  }
+  .track {
+    display:flex; align-items:center; gap:12px; width:100%;
+    border:none; background:none; cursor:pointer; text-align:left;
+    padding:9px 8px; border-radius:14px; transition:background .15s; touch-action:manipulation;
+  }
+  .track:hover { background:#fbe7e4; }
+  .track.active { background:#fbe7e4; }
+  .track img { width:52px; height:39px; border-radius:8px; object-fit:cover; background:var(--rose-soft); flex-shrink:0; }
+  .track .tinfo { flex:1; min-width:0; }
+  .track .tname { font-size:15px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track .tartist { font-size:13px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track .eq-mini { display:none; gap:2.5px; align-items:flex-end; height:16px; flex-shrink:0; }
+  .track.active .eq-mini { display:flex; }
+  .track .eq-mini span { width:3px; background:var(--rose); border-radius:2px; animation:eq 0.9s ease-in-out infinite; }
+  .track .eq-mini span:nth-child(1){ height:40%; }
+  .track .eq-mini span:nth-child(2){ height:90%; animation-delay:.15s; }
+  .track .eq-mini span:nth-child(3){ height:55%; animation-delay:.3s; }
+  @keyframes eq { 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
   .yt-link {
     display:inline-flex; align-items:center; gap:7px; margin-top:18px;
     color:var(--rose-deep); font-size:14px; font-weight:700; text-decoration:none;
@@ -128,11 +166,60 @@
   .yt-link:hover { background:var(--rose); color:#fff; }
   .foot { margin-top:22px; font-size:12px; color:var(--ink-soft); text-align:center; opacity:.85; }
   #ytplayer { position:absolute; width:1px; height:1px; left:-9999px; top:-9999px; opacity:0; pointer-events:none; }
+  /* ---------- settings ---------- */
+  .settings-overlay {
+    display:none; position:fixed; inset:0; z-index:50;
+    background:rgba(74,43,51,.45); align-items:flex-end; justify-content:center;
+  }
+  .settings-overlay.open { display:flex; }
+  .settings-panel {
+    width:100%; max-width:440px; background:var(--card);
+    border-radius:26px 26px 0 0; padding:22px 22px 28px;
+    box-shadow:0 -12px 40px rgba(0,0,0,.2); animation:slideUp .3s ease;
+    text-align:left;
+  }
+  @keyframes slideUp { from { transform:translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .settings-panel h2 {
+    font-family:"Playfair Display", Georgia, serif; font-size:22px; font-weight:700;
+    color:var(--ink); margin-bottom:4px;
+  }
+  .settings-panel .sub { font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
+  .set-row { margin-bottom:16px; }
+  .set-row label { display:block; font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--rose); margin-bottom:8px; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; }
+  .seg button {
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    font-size:13px; font-weight:700; font-family:inherit;
+    padding:8px 13px; border-radius:20px; cursor:pointer; touch-action:manipulation;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .seg button.on { background:var(--rose); border-color:var(--rose); color:#fff; }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .toggle-row .tlabel { font-size:15px; font-weight:700; color:var(--ink); }
+  .toggle-row .tdesc { font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .switch {
+    position:relative; width:48px; height:28px; flex-shrink:0;
+    border:none; background:var(--line); border-radius:20px; cursor:pointer; touch-action:manipulation;
+    transition:background .2s;
+  }
+  .switch::after {
+    content:""; position:absolute; top:3px; left:3px; width:22px; height:22px;
+    background:#fff; border-radius:50%; box-shadow:0 1px 4px rgba(0,0,0,.25); transition:left .2s;
+  }
+  .switch.on { background:var(--rose); }
+  .switch.on::after { left:23px; }
+  .close-btn {
+    width:100%; margin-top:6px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep)); color:#fff;
+    font-size:15px; font-weight:700; font-family:inherit;
+    padding:12px; border-radius:26px; touch-action:manipulation;
+  }
   @media (max-width:480px){
     body { padding:20px 14px 30px; }
     .brand { margin-bottom:18px; }
     .card { padding:22px 18px 20px; border-radius:22px; }
-    h1 { font-size:30px; }
+    h1 { font-size:29px; }
+    .vinyl-stage, .vinyl { width:210px; height:210px; }
     .controls { gap:20px; }
     .progress { height:8px; }
     .play { width:76px; height:76px; }
@@ -146,17 +233,16 @@
   <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
 
   <div class="card">
-    <div class="cover">
-      <div class="fallback" id="coverFallback"><div class="note">&#9834;</div><div class="word">O SANAM</div></div>
-      <img src="https://i.ytimg.com/vi/FPoDwu3odT8/maxresdefault.jpg" alt="O Sanam cover" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/FPoDwu3odT8/hqdefault.jpg';}else{this.style.display='none';document.getElementById('coverFallback').style.display='flex';}">
-      <span class="badge">OFFICIAL AUDIO</span>
-      <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
+    <button class="gear" id="gearBtn" title="Settings" aria-label="Settings">&#9881;</button>
+
+    <div class="vinyl-stage" id="vinylStage">
+      <div class="vinyl" id="vinyl"></div>
     </div>
 
     <div class="kicker">A song for you</div>
-    <h1>O Sanam</h1>
-    <div class="artist">Akhil Sachdeva ft. Sara Gurpal</div>
-    <div class="meta">Single &middot; 2023</div>
+    <h1 id="songTitle">O Sanam</h1>
+    <div class="artist" id="songArtist">Akhil Sachdeva ft. Sara Gurpal</div>
+    <div class="meta">Indipop</div>
     <div class="divider"></div>
 
     <div class="progress-wrap">
@@ -165,31 +251,157 @@
     </div>
 
     <div class="controls">
-      <button class="cbtn small" id="rewBtn" title="Back 10 seconds" aria-label="Back 10 seconds">&#9198;</button>
+      <button class="cbtn small" id="prevBtn" title="Previous song" aria-label="Previous song">&#9198;</button>
       <button class="play" id="playBtn" title="Play / Pause" aria-label="Play or pause">&#9654;</button>
-      <button class="cbtn small" id="fwdBtn" title="Forward 10 seconds" aria-label="Forward 10 seconds">&#9197;</button>
+      <button class="cbtn small" id="nextBtn" title="Next song" aria-label="Next song">&#9197;</button>
     </div>
 
     <div class="status" id="status">Tap play to listen</div>
   </div>
 
-  <a class="yt-link" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
+  <div class="playlist-card">
+    <h2>Indipop &middot; 8 songs</h2>
+    <div id="playlist"></div>
+  </div>
+
+  <a class="yt-link" id="ytLink" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
 
   <div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
 </div>
 
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel">
+    <h2>Settings</h2>
+    <div class="sub">Stream quality, speed and autoplay for this player.</div>
+
+    <div class="set-row">
+      <label>Stream quality</label>
+      <div class="seg" id="qualitySeg">
+        <button data-q="auto">Auto</button>
+        <button data-q="hd720">High &middot; 720p</button>
+        <button data-q="large">Medium &middot; 480p</button>
+        <button data-q="medium">Low &middot; 360p</button>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <label>Playback speed</label>
+      <div class="seg" id="speedSeg">
+        <button data-r="0.5">0.5&times;</button>
+        <button data-r="0.75">0.75&times;</button>
+        <button data-r="1">1&times;</button>
+        <button data-r="1.25">1.25&times;</button>
+        <button data-r="1.5">1.5&times;</button>
+        <button data-r="2">2&times;</button>
+      </div>
+    </div>
+
+    <div class="set-row toggle-row">
+      <div>
+        <div class="tlabel">Autoplay next song</div>
+        <div class="tdesc">When a song ends, play the next one in the list.</div>
+      </div>
+      <button class="switch on" id="autoplaySwitch" aria-label="Autoplay next song"></button>
+    </div>
+
+    <button class="close-btn" id="closeSettings">Done</button>
+  </div>
+</div>
+
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-var VIDEO_ID = 'FPoDwu3odT8';
+var SONGS = [
+  { id: 'FPoDwu3odT8', title: 'O Sanam', artist: 'Akhil Sachdeva ft. Sara Gurpal' },
+  { id: 'JVtKEX90SZ0', title: 'Bayaan (Maand)', artist: 'Bayaan, Hasan Raheem, Rovalio' },
+  { id: 'CV315UIeOZg', title: 'Chaand Baaliyan', artist: 'Aditya A' },
+  { id: 'vA86QFrXoho', title: 'Alag Aasmaan', artist: 'Anuv Jain' },
+  { id: 'BmUe3-sfr7E', title: 'Kasoor', artist: 'Prateek Kuhad' },
+  { id: '6FewJvQDTmA', title: 'Co2', artist: 'Prateek Kuhad' },
+  { id: 'QsMiuxEU9PM', title: 'Thandi Hawa', artist: 'Ritviz' },
+  { id: '3F_fzCR-TNk', title: 'Baatein', artist: 'Raghav Chaitanya' }
+];
+var current = 0;
 var player = null, playerReady = false, timer = null, duration = 0;
 var playBtn = document.getElementById('playBtn');
 var statusEl = document.getElementById('status');
-var eq = document.getElementById('eq');
+var vinyl = document.getElementById('vinyl');
+var vinylStage = document.getElementById('vinylStage');
 var fill = document.getElementById('fill');
 var curEl = document.getElementById('cur');
 var durEl = document.getElementById('dur');
 var progress = document.getElementById('progress');
+var noteTimer = null;
 
+/* ---------- settings (persisted) ---------- */
+function store(k, v) { try { localStorage.setItem('osanam-' + k, v); } catch (e) {} }
+function read(k, d) { try { var v = localStorage.getItem('osanam-' + k); return v === null ? d : v; } catch (e) { return d; } }
+var quality = read('quality', 'auto');
+var speed = parseFloat(read('speed', '1'));
+var autoplayNext = read('autoplay', 'on') === 'on';
+
+function applyQuality() {
+  if (!playerReady || !player) return;
+  try { player.setPlaybackQuality(quality); } catch (e) {}
+}
+function applySpeed() {
+  if (!playerReady || !player) return;
+  try { player.setPlaybackRate(speed); } catch (e) {}
+}
+
+/* ---------- vinyl + floating notes ---------- */
+function floatNote() {
+  var n = document.createElement('span');
+  n.className = 'note';
+  n.textContent = Math.random() < 0.5 ? '\u266A' : '\u266B';
+  n.style.left = (60 + Math.random() * 110) + 'px';
+  n.style.top = (30 + Math.random() * 40) + 'px';
+  vinylStage.appendChild(n);
+  requestAnimationFrame(function () { n.classList.add('float'); });
+  setTimeout(function () { n.remove(); }, 2700);
+}
+function setPlayingUI(on) {
+  vinyl.classList.toggle('spinning', on);
+  if (noteTimer) { clearInterval(noteTimer); noteTimer = null; }
+  if (on) { noteTimer = setInterval(floatNote, 900); floatNote(); }
+}
+
+/* ---------- playlist ---------- */
+function renderPlaylist() {
+  var box = document.getElementById('playlist');
+  box.innerHTML = '';
+  SONGS.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'track' + (i === current ? ' active' : '');
+    b.innerHTML = '<img src="https://i.ytimg.com/vi/' + s.id + '/mqdefault.jpg" alt="" loading="lazy">' +
+      '<span class="tinfo"><span class="tname">' + s.title + '</span><br><span class="tartist">' + s.artist + '</span></span>' +
+      '<span class="eq-mini"><span></span><span></span><span></span></span>';
+    b.addEventListener('click', function () { loadSong(i, true); });
+    box.appendChild(b);
+  });
+}
+function updateNowPlaying() {
+  var s = SONGS[current];
+  document.getElementById('songTitle').textContent = s.title;
+  document.getElementById('songArtist').textContent = s.artist;
+  document.getElementById('ytLink').href = 'https://youtu.be/' + s.id;
+  document.title = s.title + ' — Indipop Vinyl Player';
+  renderPlaylist();
+}
+function loadSong(i, autoplay) {
+  current = (i + SONGS.length) % SONGS.length;
+  updateNowPlaying();
+  duration = 0; durEl.textContent = '0:00'; curEl.textContent = '0:00'; fill.style.width = '0%';
+  setPlayingUI(false); stopTimer();
+  if (playerReady && player) {
+    try {
+      if (autoplay) player.loadVideoById(SONGS[current].id);
+      else player.cueVideoById(SONGS[current].id);
+    } catch (e) {}
+    setStatus(autoplay ? 'Loading ' + SONGS[current].title + '…' : 'Ready — tap play to listen');
+  }
+}
+
+/* ---------- player ---------- */
 function fmt(s) {
   s = Math.max(0, Math.floor(s || 0));
   var m = Math.floor(s / 60), r = s % 60;
@@ -198,13 +410,12 @@ function fmt(s) {
 function setStatus(t) { statusEl.textContent = t; }
 function setPlaying(on) {
   playBtn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
-  eq.classList.toggle('on', on);
+  setPlayingUI(on);
 }
-
 function onYouTubeIframeAPIReady() {
   try {
     player = new YT.Player('ytplayer', {
-      videoId: VIDEO_ID,
+      videoId: SONGS[current].id,
       playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
       events: {
         onReady: function (e) {
@@ -212,23 +423,26 @@ function onYouTubeIframeAPIReady() {
           duration = player.getDuration() || 0;
           durEl.textContent = fmt(duration);
           player.setVolume(80);
+          applyQuality(); applySpeed();
           setStatus('Ready — tap play to listen');
         },
         onStateChange: function (e) {
           if (e.data === YT.PlayerState.PLAYING) {
-            setPlaying(true); setStatus('Now playing');
+            setPlaying(true); setStatus('Now playing · ' + SONGS[current].title);
+            applyQuality(); applySpeed();
             startTimer();
           } else if (e.data === YT.PlayerState.PAUSED) {
             setPlaying(false); setStatus('Paused');
             stopTimer();
           } else if (e.data === YT.PlayerState.ENDED) {
             setPlaying(false); stopTimer();
-            setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress();
+            if (autoplayNext) { loadSong(current + 1, true); }
+            else { setStatus('Finished — tap play to hear it again'); player.seekTo(0); updateProgress(); }
           } else if (e.data === YT.PlayerState.BUFFERING) {
             setStatus('Loading…');
           }
         },
-        onError: function () { setStatus('Could not load the audio — check your connection and try again.'); }
+        onError: function () { setStatus('Could not load this song — try another from the list.'); }
       }
     });
   } catch (err) { setStatus('Player failed to load. Try opening the YouTube link below.'); }
@@ -252,25 +466,62 @@ playBtn.addEventListener('click', function () {
   if (st === YT.PlayerState.PLAYING) player.pauseVideo();
   else player.playVideo();
 });
-document.getElementById('rewBtn').addEventListener('click', function () {
-  if (!playerReady || !player) return;
-  player.seekTo(Math.max(0, (player.getCurrentTime() || 0) - 10), true); updateProgress();
-});
-document.getElementById('fwdBtn').addEventListener('click', function () {
-  if (!playerReady || !player) return;
-  player.seekTo(Math.min(duration, (player.getCurrentTime() || 0) + 10), true); updateProgress();
-});
+document.getElementById('prevBtn').addEventListener('click', function () { loadSong(current - 1, true); });
+document.getElementById('nextBtn').addEventListener('click', function () { loadSong(current + 1, true); });
 progress.addEventListener('click', function (e) {
   if (!playerReady || !player || !duration) return;
   var r = progress.getBoundingClientRect();
   var frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
   player.seekTo(frac * duration, true); updateProgress();
 });
-// If the YouTube API never loads (offline), say so after a few seconds.
 setTimeout(function () {
   if (!playerReady) setStatus('Still loading the player — check your connection.');
 }, 8000);
 
+/* ---------- settings panel ---------- */
+var overlay = document.getElementById('settingsOverlay');
+function markSeg(segId, attr, val) {
+  var btns = document.querySelectorAll('#' + segId + ' button');
+  btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute(attr) === String(val)); });
+}
+function syncSettingsUI() {
+  markSeg('qualitySeg', 'data-q', quality);
+  markSeg('speedSeg', 'data-r', speed);
+  document.getElementById('autoplaySwitch').classList.toggle('on', autoplayNext);
+}
+document.getElementById('gearBtn').addEventListener('click', function () {
+  syncSettingsUI();
+  overlay.classList.add('open');
+});
+document.getElementById('closeSettings').addEventListener('click', function () {
+  overlay.classList.remove('open');
+});
+overlay.addEventListener('click', function (e) {
+  if (e.target === overlay) overlay.classList.remove('open');
+});
+document.querySelectorAll('#qualitySeg button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    quality = b.getAttribute('data-q');
+    store('quality', quality);
+    applyQuality();
+    markSeg('qualitySeg', 'data-q', quality);
+  });
+});
+document.querySelectorAll('#speedSeg button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    speed = parseFloat(b.getAttribute('data-r'));
+    store('speed', String(speed));
+    applySpeed();
+    markSeg('speedSeg', 'data-r', speed);
+  });
+});
+document.getElementById('autoplaySwitch').addEventListener('click', function () {
+  autoplayNext = !autoplayNext;
+  store('autoplay', autoplayNext ? 'on' : 'off');
+  this.classList.toggle('on', autoplayNext);
+});
+
+renderPlaylist();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
