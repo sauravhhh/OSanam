@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>O Sanam — Indipop Vinyl Player</title>
-<meta name="description" content="A Teena-style vinyl player for O Sanam and more Indipop songs.">
+<title>Swara — Indipop Music Player</title>
+<meta name="description" content="Swara — an Indipop music player.">
 <meta name="theme-color" content="#9e3350">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -64,8 +64,8 @@
     transition:background .15s; z-index:5;
   }
   .gear:hover { background:#fbe7e4; }
-  /* ---------- cover + vinyl (different sizes) ---------- */
-  .art-stage { position:relative; width:252px; height:190px; margin:4px auto 0; }
+  /* ---------- cover art ---------- */
+  .art-stage { position:relative; width:190px; height:190px; margin:4px auto 0; }
   .cover-wrap {
     position:absolute; left:0; top:0; width:190px; height:190px; z-index:2;
     border-radius:16px; overflow:hidden;
@@ -79,31 +79,6 @@
   }
   .cover-fallback .cf-note { font-size:52px; line-height:1; font-family:"Playfair Display", serif; }
   .cover-fallback .cf-word { font-size:13px; font-weight:700; letter-spacing:4px; margin-top:10px; }
-  .vinyl {
-    position:absolute; right:0; top:11px; width:168px; height:168px; z-index:1;
-    border-radius:50%;
-    background: radial-gradient(circle, var(--rose) 0 17%, #d98a9b 17.5% 18.5%, #2b2226 19% 100%);
-    box-shadow: var(--shadow), inset 0 0 0 2px rgba(255,255,255,.06);
-  }
-  .vinyl::before {
-    content:""; position:absolute; inset:0; border-radius:50%;
-    background: repeating-radial-gradient(circle, transparent 0 7px, rgba(255,255,255,.05) 7px 8px);
-  }
-  .vinyl::after {
-    content:"\266A"; position:absolute; left:50%; top:50%; transform:translate(-50%,-54%);
-    color:#fff; font-size:1.4rem;
-  }
-  .vinyl.spinning { animation: spin 3.2s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .note {
-    position:absolute; font-size:1.35rem; color:var(--rose); opacity:0; pointer-events:none; z-index:3;
-  }
-  .note.float { animation: noteFloat 2.6s ease-out forwards; }
-  @keyframes noteFloat {
-    0% { opacity:0; transform:translateY(6px) scale(.7); }
-    20% { opacity:1; }
-    100% { opacity:0; transform:translateY(-70px) scale(1.15); }
-  }
   .kicker {
     font-size:12px; font-weight:700; letter-spacing:4px; text-transform:uppercase;
     color:var(--gold); margin:20px 0 6px;
@@ -236,9 +211,8 @@
     .brand { margin-bottom:18px; }
     .card { padding:22px 18px 20px; border-radius:22px; }
     h1 { font-size:29px; }
-    .art-stage { width:236px; height:178px; }
+    .art-stage { width:178px; height:178px; }
     .cover-wrap { width:178px; height:178px; }
-    .vinyl { width:158px; height:158px; top:10px; }
     .controls { gap:20px; }
     .progress { height:8px; }
     .play { width:76px; height:76px; }
@@ -250,13 +224,12 @@
 <div id="ytplayer2"></div>
 
 <div class="stage">
-  <div class="brand"><img src="icon-192.png" alt=""> O Sanam</div>
+  <div class="brand"><img src="icon-192.png" alt=""> Swara</div>
 
   <div class="card">
     <button class="gear" id="gearBtn" title="Settings" aria-label="Settings">&#9881;</button>
 
     <div class="art-stage" id="artStage">
-      <div class="vinyl" id="vinyl"></div>
       <div class="cover-wrap">
         <div class="cover-fallback"><span class="cf-note">&#9834;</span><span class="cf-word" id="coverWord">O SANAM</span></div>
         <img class="cover" id="coverImg" src="https://i.ytimg.com/vi/FPoDwu3odT8/mqdefault.jpg" alt="Cover art">
@@ -290,7 +263,7 @@
 
   <a class="yt-link" id="ytLink" href="https://youtu.be/FPoDwu3odT8" target="_blank" rel="noopener">&#9654; Watch on YouTube</a>
 
-  <div class="foot">Audio streams from YouTube &middot; O Sanam &copy; FanTiger Music</div>
+  <div class="foot">Audio streams from YouTube &middot; Indipop</div>
 </div>
 
 <div class="settings-overlay" id="settingsOverlay">
@@ -353,15 +326,12 @@ var prefetchIndex = -1;
 var timer = null, duration = 0;
 var playBtn = document.getElementById('playBtn');
 var statusEl = document.getElementById('status');
-var vinyl = document.getElementById('vinyl');
-var artStage = document.getElementById('artStage');
 var coverImg = document.getElementById('coverImg');
 var coverWord = document.getElementById('coverWord');
 var fill = document.getElementById('fill');
 var curEl = document.getElementById('cur');
 var durEl = document.getElementById('dur');
 var progress = document.getElementById('progress');
-var noteTimer = null;
 
 function activePlayer() { return activeKey === 'A' ? playerA : playerB; }
 function idlePlayer() { return activeKey === 'A' ? playerB : playerA; }
@@ -381,22 +351,6 @@ function applySettingsTo(p) {
   try { p.setPlaybackRate(speed); } catch (e) {}
 }
 
-/* ---------- vinyl + floating notes ---------- */
-function floatNote() {
-  var n = document.createElement('span');
-  n.className = 'note';
-  n.textContent = Math.random() < 0.5 ? '\u266A' : '\u266B';
-  n.style.left = (60 + Math.random() * 130) + 'px';
-  n.style.top = (20 + Math.random() * 40) + 'px';
-  artStage.appendChild(n);
-  requestAnimationFrame(function () { n.classList.add('float'); });
-  setTimeout(function () { n.remove(); }, 2700);
-}
-function setPlayingUI(on) {
-  vinyl.classList.toggle('spinning', on);
-  if (noteTimer) { clearInterval(noteTimer); noteTimer = null; }
-  if (on) { noteTimer = setInterval(floatNote, 900); floatNote(); }
-}
 
 /* ---------- cover art ---------- */
 function setCover() {
@@ -437,7 +391,7 @@ function updateNowPlaying() {
   document.getElementById('songTitle').textContent = s.title;
   document.getElementById('songArtist').textContent = s.artist;
   document.getElementById('ytLink').href = 'https://youtu.be/' + s.id;
-  document.title = s.title + ' — Indipop Vinyl Player';
+  document.title = s.title + ' · Swara';
   setCover();
   renderPlaylist();
 }
@@ -458,7 +412,7 @@ function loadSong(i, autoplay) {
   current = (i + SONGS.length) % SONGS.length;
   updateNowPlaying();
   duration = 0; durEl.textContent = '0:00'; curEl.textContent = '0:00'; fill.style.width = '0%';
-  setPlayingUI(false); stopTimer();
+  stopTimer();
   if (prefetchIndex === current && idleReady()) {
     /* The next song was already loaded in the background — swap to that player. */
     activeKey = activeKey === 'A' ? 'B' : 'A';
@@ -489,7 +443,6 @@ function fmt(s) {
 function setStatus(t) { statusEl.textContent = t; }
 function setPlaying(on) {
   playBtn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
-  setPlayingUI(on);
 }
 function onPlayerReady(key, e) {
   if (key === 'A') readyA = true; else readyB = true;
